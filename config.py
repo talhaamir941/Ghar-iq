@@ -43,5 +43,7 @@ class Config:
     SESSION_COOKIE_HTTPONLY = True
     SESSION_COOKIE_SECURE = os.getenv("COOKIE_SECURE", "").strip() == "1"     # set COOKIE_SECURE=1 on an https host
     REMEMBER_COOKIE_SECURE = SESSION_COOKIE_SECURE
-    SESSION_COOKIE_SAMESITE = "Lax"
+    # "None" lets sign-in work when the site is shown inside another page (Hugging Face Spaces); needs COOKIE_SECURE=1
+    SESSION_COOKIE_SAMESITE = os.getenv("COOKIE_SAMESITE", "Lax").strip() or "Lax"
+    REMEMBER_COOKIE_SAMESITE = SESSION_COOKIE_SAMESITE
     REMEMBER_COOKIE_HTTPONLY = True
