@@ -65,8 +65,17 @@ def _cloud():
     import cloudinary
     import cloudinary.uploader  # noqa: F401
     cfg = current_app.config
+    extra = {}
+    proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")   # hosts like PythonAnywhere (free) only allow web access through a proxy
+    if proxy:
+        extra["api_proxy"] = proxy
     cloudinary.config(cloud_name=cfg["CLOUDINARY_CLOUD_NAME"], api_key=cfg["CLOUDINARY_API_KEY"],
-                      api_secret=cfg["CLOUDINARY_API_SECRET"], secure=True)
+                      api_secret=cfg["CLOUDINARY_API_SECRET"], secure=True, **extra)
+    if proxy and not getattr(cloudinary.uploader, "_ghariq_proxy", False):
+        # the uploader builds its connection when first imported, before the proxy was set: rebuild it once
+        from cloudinary import utils
+        cloudinary.uploader._http = utils.get_http_connector(cloudinary.config(), cloudinary.CERT_KWARGS)
+        cloudinary.uploader._ghariq_proxy = True
     return cloudinary
 
 
