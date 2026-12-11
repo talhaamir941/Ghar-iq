@@ -1,0 +1,49 @@
+# Render Blueprint: New > Blueprint > pick this repo. Creates the web app + a Postgres database.
+# Render asks for the values marked "sync: false" (Cloudinary keys, first admin) when you create it.
+services:
+  - type: web
+    name: ghariq
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements-render.txt && python train_model.py
+    startCommand: gunicorn app:app --workers 1 --threads 4 --timeout 120
+    healthCheckPath: /
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: ghariq-db
+          property: connectionString
+      - key: STORAGE_BACKEND
+        value: cloudinary
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: ghariq
+      - key: COOKIE_SECURE
+        value: "1"
+      - key: BEHIND_PROXY
+        value: "1"
+      - key: MODEL_TREES
+        value: "30"
+      - key: MODEL_MIN_LEAF
+        value: "3"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Admin
+
+databases:
+  - name: ghariq-db
+    plan: free
+    databaseName: ghariq
+    user: ghariq

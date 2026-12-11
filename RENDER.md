@@ -1,5 +1,9 @@
 # Deploy GharIQ on Render
 
+**Quickest way: Blueprint.** In Render choose *New > Blueprint*, pick this GitHub repo, and Render reads
+`render.yaml`: it creates the web app and a free Postgres database, and asks you for the Cloudinary
+keys and the first admin's email/password. Everything below is the manual way to do the same.
+
 **Web Service settings**
 
 | Setting | Value |
