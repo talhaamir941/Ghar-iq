@@ -5,6 +5,12 @@ from dotenv import load_dotenv
 BASE_DIR = os.path.abspath(os.path.dirname(__file__))
 load_dotenv(os.path.join(BASE_DIR, ".env"))
 
+# Hosts like PythonAnywhere (free plan) only allow web access through a proxy. The Cloudinary library
+# ignores the usual proxy variables and opens its connections when first imported, so hand it the proxy now.
+_proxy = os.getenv("HTTPS_PROXY") or os.getenv("https_proxy")
+if _proxy:
+    os.environ.setdefault("CLOUDINARY_API_PROXY", _proxy)
+
 
 class Config:
     SECRET_KEY = os.getenv("SECRET_KEY", "dev-only-change-me")
