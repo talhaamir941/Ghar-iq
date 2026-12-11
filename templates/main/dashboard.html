@@ -1,0 +1,57 @@
+{% extends "app.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}Dashboard | GharIQ{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+{% block content %}
+<div class="hero-card mb-4">
+  <div><h2>Hello, {{ current_user.name.split()[0] }}</h2>
+  <p class="mb-0">
+    {% if current_user.is_admin %}You are signed in as an admin.
+    {% elif current_user.is_seller %}Post your property ads and track their approval here.
+    {% else %}Browse live property ads and find your next home.{% endif %}
+  </p></div>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    {% if current_user.is_seller %}<a href="{{ url_for('ads.new_ad') }}" class="btn btn-accent"><i class="bi bi-plus-circle"></i> Post a new ad</a>{% endif %}
+    <a href="{{ url_for('listings.index') }}" class="btn btn-outline-light"><i class="bi bi-search"></i> Browse properties</a>
+    <a href="{{ url_for('estimator.index') }}" class="btn btn-outline-light"><i class="bi bi-graph-up-arrow"></i> Price estimator</a>
+  </div>
+</div>
+
+{% if stats %}
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon"><i class="bi bi-people"></i></div><div><div class="stat-value">{{ stats.users }}</div><div class="stat-label">Total users</div></div></div></div>
+  <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon"><i class="bi bi-search"></i></div><div><div class="stat-value">{{ stats.buyers }}</div><div class="stat-label">Buyers</div></div></div></div>
+  <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon"><i class="bi bi-megaphone"></i></div><div><div class="stat-value">{{ stats.sellers }}</div><div class="stat-label">Sellers / agents</div></div></div></div>
+  <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon danger"><i class="bi bi-slash-circle"></i></div><div><div class="stat-value">{{ stats.blocked }}</div><div class="stat-label">Blocked</div></div></div></div>
+  <div class="col-6 col-lg"><a class="stat-card text-decoration-none text-reset" href="{{ url_for('admin.reports') }}"><div class="stat-icon danger"><i class="bi bi-flag"></i></div><div><div class="stat-value">{{ stats.open_reports }}</div><div class="stat-label">Open reports</div></div></a></div>
+  <div class="col-6 col-lg"><a class="stat-card text-decoration-none text-reset" href="{{ url_for('admin.ads') }}"><div class="stat-icon warn"><i class="bi bi-hourglass-split"></i></div><div><div class="stat-value">{{ stats.pending_ads }}</div><div class="stat-label">Ads to review</div></div></a></div>
+</div>
+{% endif %}
+
+{% if ad_counts %}
+<div class="row g-3 mb-4">
+  {% for key, label, icon in [('pending','Pending review','hourglass-split'),('approved','Live ads','check-circle'),('rejected','Rejected','x-circle'),('sold','Sold','bag-check')] %}
+  <div class="col-6 col-lg-3"><a class="stat-card text-decoration-none text-reset" href="{{ url_for('ads.my_ads') }}"><div class="stat-icon {{ 'danger' if key == 'rejected' else 'warn' if key == 'pending' else '' }}"><i class="bi bi-{{ icon }}"></i></div><div><div class="stat-value">{{ ad_counts[key] }}</div><div class="stat-label">{{ label }}</div></div></a></div>
+  {% endfor %}
+  <div class="col-6 col-lg-3"><a class="stat-card text-decoration-none text-reset" href="{{ url_for('inquiries.inbox') }}"><div class="stat-icon"><i class="bi bi-inbox"></i></div><div><div class="stat-value">{{ nav.get('unread', 0) }}</div><div class="stat-label">New messages</div></div></a></div>
+</div>
+{% endif %}
+
+{% if not current_user.is_admin %}
+<div class="row g-3 mb-4">
+  <div class="col-6"><a class="stat-card text-decoration-none text-reset" href="{{ url_for('favourites.index') }}"><div class="stat-icon danger"><i class="bi bi-heart"></i></div><div><div class="stat-value">{{ saved }}</div><div class="stat-label">Saved properties</div></div></a></div>
+  <div class="col-6"><a class="stat-card text-decoration-none text-reset" href="{{ url_for('inquiries.mine') }}"><div class="stat-icon"><i class="bi bi-chat-left-text"></i></div><div><div class="stat-value">{{ sent }}</div><div class="stat-label">Messages sent</div></div></a></div>
+</div>
+{% endif %}
+
+<div class="card-lite">
+  <h2 class="h6 mb-3">Your account</h2>
+  <dl class="row mb-0">
+    <dt class="col-sm-3">Name</dt><dd class="col-sm-9">{{ current_user.name }}</dd>
+    <dt class="col-sm-3">Email</dt><dd class="col-sm-9">{{ current_user.email }}</dd>
+    <dt class="col-sm-3">Phone</dt><dd class="col-sm-9">{{ current_user.phone or 'Not added' }}</dd>
+    <dt class="col-sm-3">Role</dt><dd class="col-sm-9"><span class="role-pill">{{ current_user.role }}</span></dd>
+    <dt class="col-sm-3">Member since</dt><dd class="col-sm-9">{{ current_user.joined_display }}</dd>
+  </dl>
+</div>
+{% endblock %}

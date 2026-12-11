@@ -1,0 +1,17 @@
+{% extends "app.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Requirement | GharIQ{% endblock %}
+{% block page_title %}{{ 'Edit' if req else 'New' }} requirement for {{ client.name }}{% endblock %}
+{% block content %}
+<div class="card-lite" style="max-width:820px"><form method="post" novalidate>{{ form.hidden_tag() }}
+  <div class="row g-2">
+    <div class="col-sm-4">{{ field(form.purpose, cls='form-select') }}</div><div class="col-sm-4">{{ field(form.property_type, cls='form-select') }}</div><div class="col-sm-4">{{ field(form.city, cls='form-select') }}</div>
+    <div class="col-12">{{ field(form.areas, placeholder='e.g. DHA, Bahria Town') }}</div>
+    <div class="col-sm-6">{{ field(form.budget_min) }}</div><div class="col-sm-6">{{ field(form.budget_max) }}</div>
+    <div class="col-sm-4">{{ field(form.size_min) }}</div><div class="col-sm-4">{{ field(form.size_max) }}</div><div class="col-sm-4">{{ field(form.size_unit, cls='form-select') }}</div>
+    <div class="col-sm-4">{{ field(form.bedrooms_min) }}</div><div class="col-sm-4">{{ field(form.payment, cls='form-select') }}</div><div class="col-sm-4">{{ field(form.urgency, cls='form-select') }}</div>
+    <div class="col-12">{{ field(form.notes) }}</div>
+  </div>
+  <button class="btn btn-primary">Save requirement</button> <a class="btn btn-light" href="{{ url_for('clients.detail', client_id=client.id) }}">Cancel</a>
+</form></div>
+{% endblock %}

@@ -1,0 +1,53 @@
+{% extends "app.html" %}
+{% from "_macros.html" import inv_badge %}
+{% block title %}{{ item.title }} | GharIQ{% endblock %}
+{% block page_title %}Property{% endblock %}
+{% block content %}
+<a class="small text-decoration-none d-inline-block mb-2" href="{{ url_for('inventory.index') }}"><i class="bi bi-arrow-left"></i> Back to inventory</a>
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card-lite mb-3">
+      <div class="d-flex flex-wrap justify-content-between gap-2"><div><h1 class="h4">{{ item.title }}</h1>
+        <div class="text-secondary"><i class="bi bi-geo-alt"></i> {{ item.area }}, {{ item.city }}{% if item.address %} &middot; {{ item.address }}{% endif %}</div></div>
+        <div>{{ inv_badge(item) }} <span class="badge text-bg-light border">For {{ item.purpose }}</span> <span class="badge text-bg-light border">{{ item.type_label }}</span></div></div>
+      {% if item.images %}<div class="d-flex flex-wrap gap-2 mt-3">{% for img in item.images %}<img class="thumb" style="width:110px;height:82px" src="{{ image_url(img.filename, 'thumb') }}" alt="">{% endfor %}</div>{% endif %}
+      <dl class="row mt-3 mb-0 small">
+        <dt class="col-sm-3">Size</dt><dd class="col-sm-9">{{ item|size_label }} ({{ '{:,.0f}'.format(item.size_sqft) }} sq ft)</dd>
+        {% if item.property_type != 'plot' %}<dt class="col-sm-3">Bed / bath</dt><dd class="col-sm-9">{{ item.bedrooms }} / {{ item.bathrooms }}</dd>{% endif %}
+        <dt class="col-sm-3">Public description</dt><dd class="col-sm-9 pre">{{ item.description or 'Not added yet' }}</dd>
+        <dt class="col-sm-3">Private notes</dt><dd class="col-sm-9 pre">{{ item.notes or '-' }}</dd>
+      </dl></div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-lite mb-3 note-card"><h2 class="section-h"><i class="bi bi-lock"></i> Private to you</h2>
+      <dl class="row mb-0 small">
+        <dt class="col-5">Asking</dt><dd class="col-7 fw-bold">{{ item.asking_price|pkr }}</dd>
+        <dt class="col-5">Lowest accepted</dt><dd class="col-7">{{ item.min_price|pkr if item.min_price else 'Not set' }}</dd>
+        <dt class="col-5">Owner</dt><dd class="col-7">{{ item.owner_name }}<br><a href="tel:{{ item.owner_phone }}">{{ item.owner_phone }}</a></dd>
+        <dt class="col-5">Commission</dt><dd class="col-7">{{ item.commission_pct }}% &asymp; {{ (item.asking_price * (item.commission_pct or 0) / 100)|int|pkr }} per side</dd>
+        <dt class="col-5">Mandate</dt><dd class="col-7">{{ 'Sole' if item.mandate == 'sole' else 'Open' }}</dd>
+      </dl></div>
+    <div class="card-lite mb-3"><h2 class="section-h">Public ad</h2>
+      {% if item.public_ad %}<p class="small mb-2">Status: <strong>{{ item.public_ad.status|capitalize }}</strong></p>
+        {% if item.public_ad.status == 'approved' %}<a class="btn btn-outline-primary btn-sm" href="{{ url_for('listings.detail', ad_id=item.public_ad.id) }}">View public ad</a>{% else %}<a class="btn btn-outline-primary btn-sm" href="{{ url_for('ads.my_ads') }}">Manage in Public Ads</a>{% endif %}
+      {% else %}<p class="small text-secondary">Publishing shares only the title, details, photos and your WhatsApp number. Owner details and prices you accept stay private.</p>
+        <form method="post" action="{{ url_for('inventory.publish', item_id=item.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-primary w-100"><i class="bi bi-megaphone"></i> Publish as public ad</button></form>{% endif %}</div>
+    {% if item.status == 'available' %}
+    <div class="card-lite mb-3"><h2 class="section-h"><i class="bi bi-people"></i> Clients this suits</h2>
+      {% for client, req, m in suited[:5] %}
+      <a class="d-flex justify-content-between align-items-center text-decoration-none text-reset py-1" href="{{ url_for('clients.detail', client_id=client.id) }}">
+        <span><strong>{{ client.name }}</strong><br><span class="small text-secondary">{{ req.summary }}</span></span><span class="badge text-bg-success">{{ m.score }}%</span></a>
+      {% else %}<p class="small text-secondary mb-0">No client requirement matches this property yet.</p>{% endfor %}
+      {% if suited|length > 5 %}<div class="small mt-2">+ {{ suited|length - 5 }} more</div>{% endif %}
+      {% if suited %}<a class="btn btn-sm btn-outline-primary w-100 mt-2" href="{{ url_for('match.for_item', item_id=item.id) }}">See all with reasons</a>{% endif %}
+    </div>
+    {% endif %}
+    <div class="card-lite"><h2 class="section-h">Status</h2>
+      <form method="post" action="{{ url_for('inventory.set_status', item_id=item.id) }}" class="d-flex gap-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <select class="form-select form-select-sm" name="status">{% for s in statuses %}<option value="{{ s }}" {{ 'selected' if s == item.status }}>{{ labels[s] }}</option>{% endfor %}</select>
+        <button class="btn btn-sm btn-primary">Update</button></form>
+      <div class="d-flex gap-2 mt-3"><a class="btn btn-light btn-sm flex-fill" href="{{ url_for('inventory.edit', item_id=item.id) }}"><i class="bi bi-pencil"></i> Edit</a>
+        <form method="post" action="{{ url_for('inventory.delete', item_id=item.id) }}" class="flex-fill" onsubmit="return confirm('Delete this property from your inventory?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-light btn-sm text-danger w-100"><i class="bi bi-trash"></i> Delete</button></form></div></div>
+  </div>
+</div>
+{% endblock %}

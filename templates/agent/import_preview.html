@@ -1,0 +1,55 @@
+{% extends "app.html" %}
+{% block title %}Import preview | GharIQ{% endblock %}
+{% block page_title %}{{ batch.kind|capitalize }} import{% endblock %}
+{% block content %}
+<a class="small text-decoration-none d-inline-block mb-2" href="{{ url_for('bulk.index') }}"><i class="bi bi-arrow-left"></i> Back to Bulk Import</a>
+{% if not analysis %}
+<div class="card-lite text-center py-5">
+  {% if batch.status == 'imported' %}
+  <i class="bi bi-check-circle text-success display-4"></i>
+  <h2 class="h4 mt-2">{{ batch.imported_rows }} {{ 'properties' if batch.kind == 'inventory' else 'clients' }} imported</h2>
+  <p class="text-secondary">{{ batch.original_name }}{% if batch.photos_saved %} &middot; {{ batch.photos_saved }} photos saved{% endif %}{% if batch.skipped_rows %} &middot; {{ batch.skipped_rows }} rows skipped{% endif %}</p>
+  <div class="d-flex gap-2 justify-content-center flex-wrap">
+    <a class="btn btn-primary" href="{{ url_for('inventory.index') if batch.kind == 'inventory' else url_for('clients.index') }}">{{ 'Open inventory' if batch.kind == 'inventory' else 'Open clients' }}</a>
+    {% if batch.skipped_rows %}<a class="btn btn-outline-primary" href="{{ url_for('bulk.errors_csv', batch_id=batch.id) }}"><i class="bi bi-download"></i> Download skipped rows</a>{% endif %}
+  </div>
+  {% else %}<p class="text-secondary mb-0">This import was cancelled or expired. Nothing was saved.</p>{% endif %}
+</div>
+{% else %}
+<div class="row g-3 mb-3">
+  <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon"><i class="bi bi-list-ol"></i></div><div><div class="stat-value">{{ analysis.results|length }}</div><div class="stat-label">Rows found</div></div></div></div>
+  <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon"><i class="bi bi-check2-circle"></i></div><div><div class="stat-value">{{ analysis.ready|length }}</div><div class="stat-label">Ready to import</div></div></div></div>
+  <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon danger"><i class="bi bi-exclamation-triangle"></i></div><div><div class="stat-value">{{ analysis.results|selectattr('errors')|list|length }}</div><div class="stat-label">Rows with problems</div></div></div></div>
+  <div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon warn"><i class="bi bi-files"></i></div><div><div class="stat-value">{{ analysis.results|selectattr('duplicate')|list|length }}</div><div class="stat-label">Duplicates (skipped)</div></div></div></div>
+  {% if batch.kind == 'inventory' %}<div class="col-6 col-lg"><div class="stat-card"><div class="stat-icon"><i class="bi bi-images"></i></div><div><div class="stat-value">{{ analysis.ready|sum(attribute='photos_found') }}</div><div class="stat-label">Photos matched</div></div></div></div>{% endif %}
+</div>
+
+<div class="card-lite mb-3 small">
+  <strong>Columns understood:</strong>
+  {% for header, label in analysis.mapped %}<span class="badge text-bg-light border">{{ header or '(blank)' }} &rarr; {{ label }}</span> {% endfor %}
+  {% if analysis.ignored %}<div class="mt-2 text-secondary"><strong>Ignored columns:</strong> {{ analysis.ignored|join(', ') }}</div>{% endif %}
+</div>
+
+<div class="card-lite p-0 mb-3">
+  <div class="table-responsive"><table class="table align-middle mb-0 small">
+    <thead><tr><th>Row</th><th>{{ 'Property' if batch.kind == 'inventory' else 'Client' }}</th><th>Result</th><th>Notes</th></tr></thead><tbody>
+    {% for r in shown %}
+    <tr class="{{ 'table-danger' if r.errors else 'table-warning' if r.duplicate }}">
+      <td>{{ r.row }}</td>
+      <td class="fw-semibold">{{ r.label }}{% if r.data and batch.kind == 'inventory' %}<div class="fw-normal text-secondary">{{ r.data.city }} &middot; {{ r.data.area }} &middot; {{ r.data.size_value|round(2) }} {{ r.data.size_unit }} &middot; {{ r.data.asking_price|pkr }}{% if r.photo_names or r.embedded %} &middot; {{ r.photos_found }} photo(s){% endif %}</div>{% endif %}</td>
+      <td>{% if r.errors %}<span class="badge text-bg-danger">Problem</span>{% elif r.duplicate %}<span class="badge text-bg-warning">Duplicate</span>{% else %}<span class="badge text-bg-success">Ready</span>{% endif %}</td>
+      <td>{% for e in r.errors %}<div class="text-danger">{{ e }}</div>{% endfor %}{% if r.duplicate %}<div>Already in your list, will be skipped</div>{% endif %}{% for w in r.warnings %}<div class="text-secondary">{{ w }}</div>{% endfor %}</td>
+    </tr>{% endfor %}
+  </tbody></table></div>
+  {% if analysis.results|length > shown|length %}<div class="p-2 small text-secondary">Showing the first {{ shown|length }} of {{ analysis.results|length }} rows. All ready rows will be imported.</div>{% endif %}
+</div>
+
+<div class="d-flex flex-wrap gap-2 align-items-center">
+  <form method="post" action="{{ url_for('bulk.confirm', batch_id=batch.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-primary btn-lg" {{ 'disabled' if not analysis.ready }}><i class="bi bi-check2-all"></i> Import {{ analysis.ready|length }} {{ 'properties' if batch.kind == 'inventory' else 'clients' }}</button></form>
+  <form method="post" action="{{ url_for('bulk.discard', batch_id=batch.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-light btn-lg">Cancel</button></form>
+  {% if analysis.problems %}<a class="btn btn-outline-primary" href="{{ url_for('bulk.errors_csv', batch_id=batch.id) }}"><i class="bi bi-download"></i> Download problem rows</a>{% endif %}
+</div>
+<div class="form-text mt-2">Rows with problems are skipped, not saved. Fix them in your sheet and import that file again.</div>
+{% endif %}
+{% endblock %}

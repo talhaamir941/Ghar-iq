@@ -1,0 +1,31 @@
+{% extends "app.html" %}
+{% from "_macros.html" import inv_badge, thumb %}
+{% block title %}Inventory | GharIQ{% endblock %}
+{% block page_title %}Inventory{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3 gap-2 flex-wrap">
+  <ul class="nav nav-pills gap-1">
+    {% for key in ['available', 'on_hold', 'sold', 'withdrawn'] %}<li class="nav-item"><a class="nav-link {{ 'active' if key == status }}" href="{{ url_for('inventory.index', status=key, q=q) }}">{{ labels[key] }} <span class="badge text-bg-light">{{ counts[key] }}</span></a></li>{% endfor %}
+    <li class="nav-item"><a class="nav-link {{ 'active' if status == 'all' }}" href="{{ url_for('inventory.index', status='all', q=q) }}">All <span class="badge text-bg-light">{{ counts['all'] }}</span></a></li>
+  </ul>
+  <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{{ url_for('bulk.index') }}"><i class="bi bi-file-earmark-spreadsheet"></i> Import Excel</a>
+  <a class="btn btn-primary" href="{{ url_for('inventory.new') }}"><i class="bi bi-plus-lg"></i> Add property</a></div>
+</div>
+<form method="get" class="card-lite mb-3"><input type="hidden" name="status" value="{{ status }}">
+  <div class="row g-2"><div class="col-sm-9"><input class="form-control" name="q" value="{{ q }}" placeholder="Search title, area or owner name"></div>
+  <div class="col-sm-3"><button class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button></div></div></form>
+<div class="card-lite p-0">
+{% if items %}
+<div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Property</th><th>Asking</th><th>Owner (private)</th><th>Status</th><th class="text-end">Open</th></tr></thead><tbody>
+  {% for i in items %}<tr>
+    <td><div class="d-flex gap-2 align-items-center">{{ thumb(i) }}<div><a class="fw-semibold text-decoration-none" href="{{ url_for('inventory.detail', item_id=i.id) }}">{{ i.title }}</a>
+      <div class="small text-secondary">{{ i.type_label }} &middot; {{ i.area }}, {{ i.city }} &middot; {{ i|size_label }} &middot; For {{ i.purpose }}</div></div></div></td>
+    <td class="text-nowrap">{{ i.asking_price|pkr }}</td>
+    <td class="small">{{ i.owner_name }}<div class="text-secondary">{{ i.owner_phone }}</div></td>
+    <td>{{ inv_badge(i) }}{% if i.public_ad %} <span class="badge text-bg-light border" title="Public ad: {{ i.public_ad.status }}">Public</span>{% endif %}</td>
+    <td class="text-end"><a class="btn btn-sm btn-light" href="{{ url_for('inventory.detail', item_id=i.id) }}"><i class="bi bi-eye"></i></a></td>
+  </tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty-state"><i class="bi bi-buildings fs-1"></i><p>No properties here yet.</p><a class="btn btn-primary" href="{{ url_for('inventory.new') }}">Add your first property</a></div>{% endif %}
+</div>
+{% endblock %}

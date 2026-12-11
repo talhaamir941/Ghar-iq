@@ -1,0 +1,29 @@
+{% macro status_badge(status) %}
+<span class="badge text-bg-{{ {'pending':'warning','approved':'success','rejected':'danger','sold':'secondary'}.get(status, 'light') }}">{{ status|capitalize }}</span>
+{% endmacro %}
+{% macro thumb(prop) %}
+{% if prop.cover %}<img class="thumb" src="{{ image_url(prop.cover.filename, 'thumb') }}" alt="">{% else %}<div class="thumb thumb-empty"><i class="bi bi-image"></i></div>{% endif %}
+{% endmacro %}
+
+{% macro ad_card(p, fav=False) %}
+<a class="ad-card" href="{{ url_for('listings.detail', ad_id=p.id) }}">
+  <div class="ad-img">
+    {% if p.cover %}<img src="{{ image_url(p.cover.filename, 'card') }}" alt="{{ p.title }}" loading="lazy">{% else %}<div class="thumb-empty h-100"><i class="bi bi-image fs-1"></i></div>{% endif %}
+    <span class="badge text-bg-primary ad-purpose">For {{ p.purpose }}</span>
+    {% if fav %}<span class="ad-fav" title="Saved"><i class="bi bi-heart-fill"></i></span>{% endif %}
+  </div>
+  <div class="ad-body">
+    <div class="ad-price">{{ p.price|pkr }}{% if p.purpose == 'rent' %}<small>/month</small>{% endif %}</div>
+    <div class="ad-title">{{ p.title }}</div>
+    <div class="ad-loc"><i class="bi bi-geo-alt"></i> {{ p.area }}, {{ p.city }}</div>
+    <div class="ad-facts">
+      <span><i class="bi bi-rulers"></i> {{ p|size_label }}</span>
+      {% if p.property_type != 'plot' %}<span><i class="bi bi-door-closed"></i> {{ p.bedrooms }}</span><span><i class="bi bi-droplet"></i> {{ p.bathrooms }}</span>{% endif %}
+      <span class="ms-auto">{{ p.type_label }}</span>
+    </div>
+    <span class="btn btn-soft btn-sm w-100 ad-cta"><i class="bi bi-eye"></i> View details</span>
+  </div>
+</a>
+{% endmacro %}
+{% macro pipeline_badge(client) %}<span class="badge pipe pipe-{{ client.status }}">{{ client.status_label }}</span>{% endmacro %}
+{% macro inv_badge(item) %}<span class="badge inv inv-{{ item.status }}">{{ item.status_label }}</span>{% endmacro %}

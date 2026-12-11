@@ -1,0 +1,53 @@
+{% extends "app.html" %}
+{% block title %}Bulk Import | GharIQ{% endblock %}
+{% block page_title %}Bulk Import from Excel{% endblock %}
+{% block content %}
+<p class="text-secondary">Upload your dealer sheet and everything is listed at once. You always see a <strong>preview first</strong>; nothing is saved until you confirm.</p>
+<div class="row g-3 mb-4">
+  <div class="col-lg-7">
+    <div class="card-lite h-100">
+      <h2 class="h6"><i class="bi bi-buildings"></i> Import properties (inventory)</h2>
+      <p class="small text-secondary">1. <a href="{{ url_for('bulk.template', kind='inventory') }}">Download the Excel template</a> (or use your own sheet; common headings like <em>Demand</em>, <em>Society</em>, <em>Contact</em> are understood).<br>
+        2. Photos: type the file names in the <em>Photos</em> column and add a ZIP of the pictures, <strong>or</strong> paste the pictures straight into the Excel rows.</p>
+      <form method="post" action="{{ url_for('bulk.preview', kind='inventory') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="mb-2"><label class="form-label small fw-semibold" for="file1">Excel or CSV file</label>
+          <input class="form-control" type="file" id="file1" name="file" accept=".xlsx,.csv" required></div>
+        <div class="mb-2"><label class="form-label small fw-semibold" for="photos">Photos ZIP (optional)</label>
+          <input class="form-control" type="file" id="photos" name="photos" accept=".zip"></div>
+        <div class="row g-2 mb-3">
+          <div class="col-4"><label class="form-label small" for="dc">Default city</label><select class="form-select form-select-sm" id="dc" name="default_city"><option value="">None</option>{% for c in cities %}<option>{{ c }}</option>{% endfor %}</select></div>
+          <div class="col-4"><label class="form-label small" for="dp">Default purpose</label><select class="form-select form-select-sm" id="dp" name="default_purpose"><option value="sale">For sale</option><option value="rent">For rent</option></select></div>
+          <div class="col-4"><label class="form-label small" for="du">Default size unit</label><select class="form-select form-select-sm" id="du" name="default_unit">{% for u in units %}<option>{{ u }}</option>{% endfor %}</select></div>
+        </div>
+        <div class="form-text mb-2">Defaults fill in cells that are empty. Up to {{ max_rows }} properties per file, {{ max_file }} MB for the sheet and {{ max_zip }} MB for the ZIP.</div>
+        <button class="btn btn-primary"><i class="bi bi-eye"></i> Upload and preview</button>
+      </form>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card-lite h-100">
+      <h2 class="h6"><i class="bi bi-person-lines-fill"></i> Import clients</h2>
+      <p class="small text-secondary"><a href="{{ url_for('bulk.template', kind='clients') }}">Download the clients template</a>. Add what each client wants (budget, area, type) and a requirement is created too. Clients whose phone number you already have are skipped.</p>
+      <form method="post" action="{{ url_for('bulk.preview', kind='clients') }}" enctype="multipart/form-data">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="default_purpose" value="sale">
+        <div class="mb-3"><label class="form-label small fw-semibold" for="file2">Excel or CSV file</label>
+          <input class="form-control" type="file" id="file2" name="file" accept=".xlsx,.csv" required></div>
+        <button class="btn btn-primary"><i class="bi bi-eye"></i> Upload and preview</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="card-lite p-0">
+  <div class="p-3 border-bottom fw-semibold">Recent imports</div>
+  {% if batches %}<div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>File</th><th>Type</th><th>Result</th><th>When</th><th></th></tr></thead><tbody>
+    {% for b in batches %}<tr>
+      <td>{{ b.original_name }}</td><td>{{ b.kind|capitalize }}</td>
+      <td class="small">{% if b.status == 'imported' %}{{ b.imported_rows }} imported{% if b.skipped_rows %}, {{ b.skipped_rows }} skipped{% endif %}{% if b.photos_saved %}, {{ b.photos_saved }} photos{% endif %}{% elif b.status == 'previewed' %}<span class="badge text-bg-warning">Waiting for your confirmation</span>{% else %}Cancelled{% endif %}</td>
+      <td class="small text-secondary text-nowrap">{{ b.created_display }}</td>
+      <td class="text-end"><a class="btn btn-sm btn-light" href="{{ url_for('bulk.batch', batch_id=b.id) }}">Open</a></td></tr>{% endfor %}
+  </tbody></table></div>{% else %}<div class="empty-state py-4">No imports yet.</div>{% endif %}
+</div>
+{% endblock %}

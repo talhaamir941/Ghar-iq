@@ -1,0 +1,59 @@
+{% extends "app.html" %}
+{% from "_macros.html" import pipeline_badge %}
+{% block title %}{{ client.name }} | GharIQ{% endblock %}
+{% block page_title %}Client{% endblock %}
+{% block content %}
+<a class="small text-decoration-none d-inline-block mb-2" href="{{ url_for('clients.index') }}"><i class="bi bi-arrow-left"></i> Back to clients</a>
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card-lite mb-3">
+      <div class="d-flex flex-wrap justify-content-between gap-2"><div><h1 class="h4 mb-1">{{ client.name }}</h1>
+        <div class="text-secondary small">{{ client.kind|capitalize }} &middot; found you via {{ client.source }}</div></div>{{ pipeline_badge(client) }}</div>
+      <div class="d-flex flex-wrap gap-2 mt-3">
+        <a class="btn btn-sm btn-primary" href="tel:{{ client.phone }}"><i class="bi bi-telephone"></i> {{ client.phone }}</a>
+        {% if client.email %}<a class="btn btn-sm btn-outline-primary" href="mailto:{{ client.email }}"><i class="bi bi-envelope"></i> {{ client.email }}</a>{% endif %}
+        <a class="btn btn-sm btn-light" href="{{ url_for('clients.edit', client_id=client.id) }}"><i class="bi bi-pencil"></i> Edit</a>
+        <form method="post" action="{{ url_for('clients.delete', client_id=client.id) }}" onsubmit="return confirm('Delete this client and all their notes?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-light text-danger"><i class="bi bi-trash"></i></button></form>
+      </div>
+      <div class="mt-3 small"><strong>Next follow-up:</strong> {% if client.next_followup %}<span class="{{ 'text-danger fw-bold' if client.next_followup < today }}">{{ client.next_followup.strftime('%d %b %Y') }}{{ ' (overdue)' if client.next_followup < today }}</span>{% else %}not set{% endif %}</div>
+      {% if client.notes %}<p class="pre small mt-2 mb-0">{{ client.notes }}</p>{% endif %}
+    </div>
+
+    <div class="card-lite">
+      <div class="d-flex justify-content-between align-items-center mb-3"><h2 class="h6 mb-0">What they are looking for</h2>
+        <a class="btn btn-sm btn-primary" href="{{ url_for('clients.req_new', client_id=client.id) }}"><i class="bi bi-plus-lg"></i> Add requirement</a></div>
+      {% for r in client.requirements %}
+      <div class="req-card {{ '' if r.is_active else 'req-paused' }}">
+        <div class="fw-semibold">{{ r.summary }}</div>
+        <div class="small text-secondary">{{ r.payment|capitalize }} payment &middot; {{ r.urgency|capitalize }}{% if r.notes %} &middot; {{ r.notes }}{% endif %}{% if not r.is_active %} &middot; <strong>Paused</strong>{% endif %}</div>
+        <div class="d-flex gap-2 mt-2">
+          {% if r.is_active %}<a class="btn btn-sm btn-primary" href="{{ url_for('match.for_requirement', req_id=r.id) }}"><i class="bi bi-bullseye"></i> Find matches <span class="badge text-bg-light">{{ match_counts.get(r.id, 0) }}</span></a>{% endif %}
+          <a class="btn btn-sm btn-light" href="{{ url_for('clients.req_edit', client_id=client.id, req_id=r.id) }}">Edit</a>
+          <form method="post" action="{{ url_for('clients.req_toggle', client_id=client.id, req_id=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-light">{{ 'Pause' if r.is_active else 'Resume' }}</button></form>
+          <form method="post" action="{{ url_for('clients.req_delete', client_id=client.id, req_id=r.id) }}" onsubmit="return confirm('Delete this requirement?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-light text-danger">Delete</button></form>
+        </div>
+      </div>
+      {% else %}<p class="text-secondary small mb-0">No requirement yet. Add one so matching properties can be found.</p>{% endfor %}
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card-lite mb-3"><h2 class="h6 mb-3">Log an update</h2>
+      <form method="post" action="{{ url_for('clients.log', client_id=client.id) }}">{{ log_form.hidden_tag() }}
+        <div class="row g-2">
+          <div class="col-5">{{ log_form.kind(class_="form-select form-select-sm") }}</div>
+          <div class="col-7">{{ log_form.status(class_="form-select form-select-sm") }}</div>
+          <div class="col-12">{{ log_form.text(class_="form-control form-control-sm", placeholder="What happened? e.g. Showed the DHA house, wants a bigger lawn", maxlength=500) }}</div>
+          <div class="col-7">{{ log_form.next_followup(class_="form-control form-control-sm") }}</div>
+          <div class="col-5 form-check pt-1 ps-4"><label class="form-check-label small">{{ log_form.clear_followup(class_="form-check-input") }} Clear date</label></div>
+        </div>
+        <button class="btn btn-primary btn-sm w-100 mt-2">Save update</button>
+      </form></div>
+    <div class="card-lite"><h2 class="h6 mb-3">Timeline</h2>
+      {% for a in client.activities %}
+      <div class="tl-item"><div class="small text-secondary">{{ a.kind|capitalize }} &middot; {{ a.created_display }}</div><div class="pre">{{ a.text }}</div></div>
+      {% else %}<p class="text-secondary small mb-0">Nothing logged yet.</p>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}

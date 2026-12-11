@@ -1,0 +1,28 @@
+{% extends "app.html" %}
+{% from "_forms.html" import field %}
+{% block title %}My Profile | GharIQ{% endblock %}
+{% block page_title %}My Profile{% endblock %}
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-6"><div class="card-lite">
+    <h2 class="h6 mb-3">Personal details</h2>
+    <form method="post" action="{{ url_for('main.update_profile') }}" novalidate>
+      {{ profile_form.hidden_tag() }}
+      {{ field(profile_form.name) }}
+      {{ field(profile_form.phone) }}
+      <div class="mb-3"><label class="form-label fw-semibold">Email</label><input class="form-control" value="{{ current_user.email }}" disabled></div>
+      <button class="btn btn-primary" type="submit">Save changes</button>
+    </form>
+  </div></div>
+  <div class="col-lg-6"><div class="card-lite">
+    <h2 class="h6 mb-3">Change password</h2>
+    <form method="post" action="{{ url_for('main.change_password') }}" novalidate>
+      {{ password_form.hidden_tag() }}
+      {{ field(password_form.current) }}
+      {{ field(password_form.new) }}
+      {{ field(password_form.confirm) }}
+      <button class="btn btn-primary" type="submit">Update password</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

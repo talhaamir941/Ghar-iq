@@ -1,0 +1,9 @@
+{% extends "public.html" %}
+{% block title %}Error {{ code }} | GharIQ{% endblock %}
+{% block content %}
+<div class="container py-5 text-center">
+  <div class="display-3 fw-bold text-primary">{{ code }}</div>
+  <p class="text-secondary my-3">{{ message }}</p>
+  <a href="{{ url_for('main.index') }}" class="btn btn-primary">Back to home</a>
+</div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "app.html" %}
+{% block title %}Inbox | GharIQ{% endblock %}
+{% block page_title %}Inbox{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="text-secondary mb-0">Messages from buyers about your ads. Reply by phone or email.</p>
+  {% if items and nav.get('unread') %}
+  <form method="post" action="{{ url_for('inquiries.mark_all_read') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-light btn-sm"><i class="bi bi-check2-all"></i> Mark all read</button></form>{% endif %}
+</div>
+{% for i in items %}
+<div class="card-lite mb-3 {{ 'msg-unread' if not i.is_read }}">
+  <div class="d-flex flex-wrap justify-content-between gap-2">
+    <div><span class="fw-semibold">{{ i.sender.name }}</span> {% if not i.is_read %}<span class="badge text-bg-primary">New</span>{% endif %}
+      <div class="small text-secondary">About <a href="{{ url_for('listings.detail', ad_id=i.ad.id) }}">{{ i.ad.title }}</a> &middot; {{ i.created_display }}</div></div>
+    <form method="post" action="{{ url_for('inquiries.toggle_read', inquiry_id=i.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-light">{{ 'Mark unread' if i.is_read else 'Mark read' }}</button></form>
+  </div>
+  <p class="pre my-3">{{ i.message }}</p>
+  <div class="small">
+    <a class="btn btn-sm btn-primary" href="mailto:{{ i.sender.email }}?subject=Re: {{ i.ad.title|urlencode }}"><i class="bi bi-envelope"></i> {{ i.sender.email }}</a>
+    {% if i.sender.phone %}<a class="btn btn-sm btn-outline-primary" href="tel:{{ i.sender.phone }}"><i class="bi bi-telephone"></i> {{ i.sender.phone }}</a>{% endif %}
+  </div>
+</div>
+{% else %}
+<div class="card-lite empty-state"><i class="bi bi-inbox fs-1"></i><p>No messages yet. They appear here when buyers contact you.</p></div>
+{% endfor %}
+{% endblock %}

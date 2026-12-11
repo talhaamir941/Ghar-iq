@@ -1,0 +1,15 @@
+{% extends "app.html" %}
+{% block title %}My Inquiries | GharIQ{% endblock %}
+{% block page_title %}My Inquiries{% endblock %}
+{% block content %}
+{% for i in items %}
+<div class="card-lite mb-3">
+  <div class="small text-secondary mb-1">To <strong>{{ i.ad.owner.name }}</strong> about
+    {% if i.ad.status == 'approved' %}<a href="{{ url_for('listings.detail', ad_id=i.ad.id) }}">{{ i.ad.title }}</a>{% else %}{{ i.ad.title }} <span class="badge text-bg-secondary">No longer live</span>{% endif %}
+    &middot; {{ i.created_display }}</div>
+  <p class="pre mb-0">{{ i.message }}</p>
+</div>
+{% else %}
+<div class="card-lite empty-state"><i class="bi bi-chat-left-text fs-1"></i><p>You haven't contacted any sellers yet.</p><a class="btn btn-primary" href="{{ url_for('listings.index') }}">Browse properties</a></div>
+{% endfor %}
+{% endblock %}

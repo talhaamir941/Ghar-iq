@@ -1,0 +1,28 @@
+{% extends "app.html" %}
+{% from "_macros.html" import thumb %}
+{% block title %}Reported Ads | GharIQ{% endblock %}
+{% block page_title %}Reported Ads{% endblock %}
+{% block content %}
+<ul class="nav nav-pills mb-3 gap-1">
+  {% for s in statuses %}<li class="nav-item"><a class="nav-link {{ 'active' if s == status }}" href="{{ url_for('admin.reports', status=s) }}">{{ s|capitalize }} <span class="badge text-bg-light">{{ counts[s] }}</span></a></li>{% endfor %}
+</ul>
+{% for r in items %}
+<div class="card-lite mb-3">
+  <div class="d-flex flex-wrap justify-content-between gap-3">
+    <div class="d-flex gap-2 align-items-center">{{ thumb(r.ad) }}
+      <div><a class="fw-semibold text-decoration-none" href="{{ url_for('listings.detail', ad_id=r.ad.id) }}">{{ r.ad.title }}</a>
+        <div class="small text-secondary">Seller: {{ r.ad.owner.name }} &middot; Ad status: {{ r.ad.status }}</div></div></div>
+    {% if r.status == 'open' %}
+    <div class="d-flex gap-2 align-self-start">
+      <form method="post" action="{{ url_for('admin.dismiss_report', report_id=r.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-light">Dismiss</button></form>
+      <form method="post" action="{{ url_for('admin.takedown', report_id=r.id) }}" onsubmit="return confirm('Take this ad down?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-danger">Take down ad</button></form>
+    </div>{% endif %}
+  </div>
+  <hr>
+  <div><span class="badge text-bg-warning">{{ r.reason_label }}</span> <span class="small text-secondary">reported by {{ r.reporter.name }} ({{ r.reporter.email }}) &middot; {{ r.created_display }}</span></div>
+  {% if r.details %}<p class="pre mt-2 mb-0">{{ r.details }}</p>{% endif %}
+</div>
+{% else %}
+<div class="card-lite empty-state"><i class="bi bi-shield-check fs-1"></i><p>No {{ status }} reports.</p></div>
+{% endfor %}
+{% endblock %}

@@ -1,0 +1,21 @@
+{% extends "public.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Sign in | GharIQ{% endblock %}
+{% block content %}
+<div class="auth-stage"><div class="container auth-wrap">
+  <div class="card-lite auth-card">
+    <div class="auth-mark"><i class="bi bi-box-arrow-in-right"></i></div>
+    <h1 class="h4 fw-bold mb-1">Welcome back</h1>
+    <p class="text-secondary mb-4">Sign in to your GharIQ account.</p>
+    <form method="post" novalidate>
+      {{ form.hidden_tag() }}
+      {{ field(form.email, placeholder='you@example.com') }}
+      {{ field(form.password) }}
+      <div class="form-check mb-3">{{ form.remember(class_="form-check-input") }} {{ form.remember.label(class_="form-check-label") }}</div>
+      <button class="btn btn-primary btn-lg w-100" type="submit"><i class="bi bi-box-arrow-in-right"></i> Sign in</button>
+    </form>
+    <p class="text-center small mt-3 mb-0">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p>
+  </div>
+</div>
+</div>
+{% endblock %}

@@ -1,0 +1,25 @@
+{% extends "app.html" %}
+{% block title %}Who suits this property | GharIQ{% endblock %}
+{% block page_title %}Clients this property suits{% endblock %}
+{% block content %}
+<a class="small text-decoration-none d-inline-block mb-2" href="{{ url_for('inventory.detail', item_id=item.id) }}"><i class="bi bi-arrow-left"></i> Back to the property</a>
+<div class="card-lite mb-3"><div class="fw-semibold">{{ item.title }}</div>
+  <div class="small text-secondary">{{ item.type_label }} &middot; {{ item.area }}, {{ item.city }} &middot; {{ item|size_label }} &middot; {{ item.asking_price|pkr }}</div></div>
+{% for client, req, m in rows %}
+<div class="card-lite mb-3">
+  <div class="d-flex gap-3">
+    <div class="score score-{{ 'high' if m.score >= 85 else 'mid' if m.score >= 65 else 'low' }}"><span>{{ m.score }}</span><small>%</small></div>
+    <div class="flex-fill">
+      <div class="d-flex flex-wrap justify-content-between gap-2"><div><a class="fw-semibold text-decoration-none" href="{{ url_for('clients.detail', client_id=client.id) }}">{{ client.name }}</a>
+        <div class="small text-secondary">{{ req.summary }}</div></div>
+        <div><a class="btn btn-sm btn-primary" href="tel:{{ client.phone }}"><i class="bi bi-telephone"></i> {{ client.phone }}</a></div></div>
+      <ul class="reasons list-unstyled mb-0 mt-2">
+        {% for kind, text in m.reasons %}<li class="{{ 'text-success' if kind == 'ok' else 'text-warning-emphasis' }}"><i class="bi bi-{{ 'check-circle' if kind == 'ok' else 'exclamation-circle' }}"></i> {{ text }}</li>{% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card-lite empty-state"><i class="bi bi-people fs-1"></i><p>No active client requirement matches this property yet.</p></div>
+{% endfor %}
+{% endblock %}

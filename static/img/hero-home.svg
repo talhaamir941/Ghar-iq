@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="xMaxYMax slice" role="img" aria-label="A modern family home at dusk">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#05201a"/><stop offset=".42" stop-color="#0d4033"/>
+      <stop offset=".70" stop-color="#2f8268"/><stop offset=".80" stop-color="#e9b95f"/><stop offset=".86" stop-color="#f4cf86"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="1150" cy="650" r="460" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffe3a0" stop-opacity=".9"/><stop offset=".35" stop-color="#f6b83d" stop-opacity=".35"/><stop offset="1" stop-color="#f6b83d" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="lawn" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#14573f"/><stop offset="1" stop-color="#06201a"/></linearGradient>
+    <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe9b0"/><stop offset="1" stop-color="#ffc24d"/></linearGradient>
+    <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#f4f1e8"/><stop offset="1" stop-color="#dfe5dd"/></linearGradient>
+    <radialGradient id="lamp" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd27a" stop-opacity=".75"/><stop offset="1" stop-color="#ffd27a" stop-opacity="0"/></radialGradient>
+  </defs>
+
+  <rect width="1600" height="900" fill="url(#sky)"/>
+  <rect width="1600" height="900" fill="url(#sun)"/>
+  <g fill="#fff" opacity=".7">
+    <circle cx="140" cy="90" r="1.6"/><circle cx="330" cy="150" r="1.2"/><circle cx="520" cy="60" r="1.8"/><circle cx="700" cy="130" r="1.2"/>
+    <circle cx="880" cy="70" r="1.6"/><circle cx="1010" cy="170" r="1.2"/><circle cx="1240" cy="95" r="1.8"/><circle cx="1420" cy="150" r="1.2"/><circle cx="1530" cy="60" r="1.6"/>
+  </g>
+  <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-linecap="round">
+    <path d="M1010 250 q10 -10 20 0 q10 -10 20 0"/><path d="M1080 215 q8 -8 16 0 q8 -8 16 0"/><path d="M960 290 q7 -7 14 0 q7 -7 14 0"/>
+  </g>
+
+  <!-- distant hills -->
+  <path d="M0 700 C180 640 360 665 540 690 S900 650 1100 682 S1450 640 1600 668 L1600 780 L0 780Z" fill="#0b3a2e" opacity=".85"/>
+  <path d="M0 735 C220 700 420 725 640 730 S1000 705 1250 728 S1520 705 1600 718 L1600 790 L0 790Z" fill="#0a2f26"/>
+
+  <!-- lawn + path -->
+  <rect y="718" width="1600" height="182" fill="url(#lawn)"/>
+  <path d="M1128 722 L1196 722 L1330 900 L1000 900Z" fill="#dfe8e1" opacity=".55"/>
+  <ellipse cx="1160" cy="722" rx="150" ry="22" fill="url(#lamp)"/>
+
+  <!-- trees behind house -->
+  <ellipse cx="860" cy="610" rx="58" ry="104" fill="#0c3b2e"/><ellipse cx="840" cy="640" rx="52" ry="86" fill="#145a47"/>
+  <rect x="846" y="700" width="10" height="26" fill="#071f19"/>
+  <ellipse cx="1548" cy="600" rx="78" ry="122" fill="#0c3b2e"/><ellipse cx="1530" cy="640" rx="62" ry="96" fill="#145a47"/>
+  <rect x="1534" y="715" width="12" height="20" fill="#071f19"/>
+
+  <!-- chimney -->
+  <rect x="1392" y="468" width="28" height="70" fill="#0b3329"/><rect x="1388" y="462" width="36" height="9" fill="#071f19"/>
+
+  <!-- right wing with gable roof -->
+  <rect x="1200" y="545" width="262" height="177" fill="url(#wall)"/>
+  <polygon points="1180,548 1331,452 1482,548" fill="#0f4638"/>
+  <polygon points="1180,548 1331,452 1331,462 1196,548" fill="#145a47"/>
+  <circle cx="1331" cy="508" r="15" fill="url(#glow)" stroke="#0b3329" stroke-width="4"/>
+  <path d="M1262 700 V632 a34 34 0 0 1 68 0 V700Z" fill="url(#glow)" stroke="#0b3329" stroke-width="5"/>
+  <path d="M1296 598 V700 M1262 650 H1330" stroke="#0b3329" stroke-width="3"/>
+  <path d="M1362 700 V640 a24 24 0 0 1 48 0 V700Z" fill="url(#glow)" stroke="#0b3329" stroke-width="5"/>
+  <rect x="1250" y="700" width="170" height="10" fill="#0b3329" opacity=".5"/>
+
+  <!-- left wing, two storeys, flat roof -->
+  <rect x="898" y="472" width="306" height="250" fill="url(#wall)"/>
+  <rect x="882" y="454" width="338" height="20" fill="#0b3329"/>
+  <rect x="882" y="474" width="338" height="5" fill="#071f19" opacity=".35"/>
+  <g stroke="#0b3329" stroke-width="5" fill="url(#glow)">
+    <rect x="924" y="506" width="62" height="72" rx="3"/><rect x="1004" y="506" width="62" height="72" rx="3"/><rect x="1084" y="506" width="62" height="72" rx="3"/>
+  </g>
+  <g stroke="#0b3329" stroke-width="3"><path d="M955 506 V578 M1035 506 V578 M1115 506 V578"/></g>
+  <rect x="1160" y="506" width="22" height="72" fill="#0b3329" opacity=".1"/>
+  <rect x="898" y="590" width="306" height="10" fill="#0b3329" opacity=".16"/>
+  <g stroke="#0b3329" stroke-width="5" fill="url(#glow)">
+    <path d="M924 700 V638 a31 31 0 0 1 62 0 V700Z"/><path d="M1004 700 V638 a31 31 0 0 1 62 0 V700Z"/>
+  </g>
+  <g stroke="#0b3329" stroke-width="3"><path d="M955 607 V700 M1035 607 V700"/></g>
+  <!-- door -->
+  <rect x="1104" y="622" width="62" height="100" rx="4" fill="#9c6330" stroke="#0b3329" stroke-width="5"/>
+  <rect x="1114" y="634" width="42" height="34" rx="2" fill="url(#glow)"/>
+  <circle cx="1152" cy="684" r="3.5" fill="#f0a81c"/>
+  <rect x="1094" y="720" width="82" height="8" fill="#0b3329" opacity=".55"/>
+  <circle cx="1135" cy="606" r="7" fill="#ffd27a"/><circle cx="1135" cy="606" r="26" fill="url(#lamp)"/>
+
+  <!-- low hedge and shrubs -->
+  <g fill="#145a47">
+    <ellipse cx="930" cy="728" rx="44" ry="20"/><ellipse cx="985" cy="732" rx="38" ry="16"/><ellipse cx="1228" cy="732" rx="46" ry="18"/>
+    <ellipse cx="1430" cy="730" rx="46" ry="20"/><ellipse cx="1060" cy="736" rx="34" ry="14"/>
+  </g>
+  <g fill="#1a7059" opacity=".85"><ellipse cx="925" cy="722" rx="26" ry="11"/><ellipse cx="1232" cy="726" rx="28" ry="11"/><ellipse cx="1432" cy="724" rx="28" ry="11"/></g>
+  <g fill="#f0a81c" opacity=".9"><circle cx="1210" cy="726" r="3"/><circle cx="1240" cy="730" r="3"/><circle cx="915" cy="724" r="3"/><circle cx="942" cy="728" r="3"/><circle cx="1418" cy="724" r="3"/></g>
+
+  <!-- lamp posts -->
+  <g><rect x="1020" y="700" width="5" height="36" fill="#071f19"/><circle cx="1022" cy="696" r="7" fill="#ffd27a"/><circle cx="1022" cy="696" r="30" fill="url(#lamp)"/></g>
+  <g><rect x="1300" y="716" width="5" height="40" fill="#071f19"/><circle cx="1302" cy="712" r="7" fill="#ffd27a"/><circle cx="1302" cy="712" r="30" fill="url(#lamp)"/></g>
+</svg>

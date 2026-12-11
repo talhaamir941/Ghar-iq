@@ -1,0 +1,44 @@
+{% extends "app.html" %}
+{% from "_macros.html" import status_badge, thumb %}
+{% block title %}Ad Approvals | GharIQ{% endblock %}
+{% block page_title %}Ad Approvals{% endblock %}
+{% block content %}
+<ul class="nav nav-pills mb-3 gap-1">
+  {% for s in statuses %}<li class="nav-item"><a class="nav-link {{ 'active' if s == status }}" href="{{ url_for('admin.ads', status=s) }}">{{ s|capitalize }} <span class="badge text-bg-light">{{ counts[s] }}</span></a></li>{% endfor %}
+</ul>
+<div class="card-lite p-0">
+{% if ads %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Ad</th><th>Seller</th><th>Price</th><th>Submitted</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for a in ads %}
+    <tr>
+      <td><div class="d-flex gap-2 align-items-center">{{ thumb(a) }}<div><a class="fw-semibold text-decoration-none" href="{{ url_for('listings.detail', ad_id=a.id) }}">{{ a.title }}</a>
+        <div class="small text-secondary">{{ a.type_label }} &middot; {{ a.area }}, {{ a.city }} &middot; {{ a|size_label }}</div>
+        {% if a.rejection_reason %}<div class="small text-danger">Rejected: {{ a.rejection_reason }}</div>{% endif %}</div></div></td>
+      <td class="small">{{ a.owner.name }}<div class="text-secondary">{{ a.owner.email }}</div></td>
+      <td class="text-nowrap">{{ a.price|pkr }}</td>
+      <td class="small text-secondary text-nowrap">{{ a.created_display }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-light" href="{{ url_for('listings.detail', ad_id=a.id) }}">Review</a>
+        {% if a.status != 'approved' and a.status != 'sold' %}
+        <form method="post" action="{{ url_for('admin.approve_ad', ad_id=a.id) }}" class="d-inline"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-success">Approve</button></form>{% endif %}
+        {% if a.status in ('pending', 'approved') %}
+        <button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#rejectModal" data-reject-url="{{ url_for('admin.reject_ad', ad_id=a.id) }}" data-reject-title="{{ a.title }}">Reject</button>{% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+{% else %}<div class="empty-state">No {{ status }} ads.</div>{% endif %}
+</div>
+
+<div class="modal fade" id="rejectModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <form method="post" id="rejectForm">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="modal-header"><h5 class="modal-title">Reject ad</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body"><p class="small text-secondary" id="rejectTitle"></p>
+      <label class="form-label fw-semibold" for="reason">Reason for the seller</label>
+      <textarea class="form-control" id="reason" name="reason" rows="3" minlength="5" maxlength="255" required placeholder="e.g. Photos do not match the description"></textarea></div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger">Reject ad</button></div>
+  </form></div></div></div>
+{% endblock %}

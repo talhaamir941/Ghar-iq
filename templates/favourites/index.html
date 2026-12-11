@@ -1,0 +1,21 @@
+{% extends "app.html" %}
+{% from "_macros.html" import ad_card %}
+{% block title %}Favourites | GharIQ{% endblock %}
+{% block page_title %}My Favourites{% endblock %}
+{% block content %}
+{% if ads %}
+<div class="row g-3">
+  {% for p in ads %}
+  <div class="col-sm-6 col-xl-4">
+    {{ ad_card(p, True) }}
+    <form method="post" action="{{ url_for('favourites.toggle', ad_id=p.id) }}" class="mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ url_for('favourites.index') }}">
+      <button class="btn btn-sm btn-outline-danger"><i class="bi bi-heart-break"></i> Remove</button>
+    </form>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card-lite empty-state"><i class="bi bi-heart fs-1"></i><p>You haven't saved any properties yet.</p><a class="btn btn-primary" href="{{ url_for('listings.index') }}">Browse properties</a></div>
+{% endif %}
+{% endblock %}

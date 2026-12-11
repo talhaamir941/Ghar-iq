@@ -1,0 +1,40 @@
+{% extends "app.html" %}
+{% from "_macros.html" import status_badge, thumb %}
+{% block title %}My Ads | GharIQ{% endblock %}
+{% block page_title %}My Ads{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <p class="text-secondary mb-0">New and edited ads are reviewed by an admin before going live.</p>
+  <a class="btn btn-primary" href="{{ url_for('ads.new_ad') }}"><i class="bi bi-plus-lg"></i> Post an ad</a>
+</div>
+<div class="card-lite p-0">
+{% if ads %}
+  <div class="table-responsive"><table class="table align-middle mb-0">
+    <thead><tr><th>Ad</th><th>Price</th><th>Status</th><th>Views</th><th class="text-end">Actions</th></tr></thead>
+    <tbody>
+    {% for a in ads %}
+    <tr>
+      <td><div class="d-flex gap-2 align-items-center">{{ thumb(a) }}
+        <div><a class="fw-semibold text-decoration-none" href="{{ url_for('listings.detail', ad_id=a.id) }}">{{ a.title }}</a>
+        <div class="small text-secondary">{{ a.type_label }} &middot; {{ a.area }}, {{ a.city }} &middot; {{ a|size_label }}</div>
+        {% if a.status == 'rejected' and a.rejection_reason %}<div class="small text-danger">Reason: {{ a.rejection_reason }}</div>{% endif %}</div></div></td>
+      <td class="text-nowrap">{{ a.price|pkr }}{% if a.purpose == 'rent' %}<span class="small text-secondary">/mo</span>{% endif %}</td>
+      <td>{{ status_badge(a.status) }}</td>
+      <td>{{ a.views }}</td>
+      <td class="text-end text-nowrap">
+        <a class="btn btn-sm btn-light" href="{{ url_for('listings.detail', ad_id=a.id) }}" title="View"><i class="bi bi-eye"></i></a>
+        {% if a.status != 'sold' %}<a class="btn btn-sm btn-light" href="{{ url_for('ads.edit_ad', ad_id=a.id) }}" title="Edit"><i class="bi bi-pencil"></i></a>{% endif %}
+        {% if a.status == 'approved' %}
+        <form method="post" action="{{ url_for('ads.mark_sold', ad_id=a.id) }}" class="d-inline" onsubmit="return confirm('Mark this ad as sold?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-light" title="Mark as sold"><i class="bi bi-bag-check"></i></button></form>{% endif %}
+        <form method="post" action="{{ url_for('ads.delete_ad', ad_id=a.id) }}" class="d-inline" onsubmit="return confirm('Delete this ad permanently?')">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-light text-danger" title="Delete"><i class="bi bi-trash"></i></button></form>
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody></table></div>
+{% else %}
+  <div class="empty-state"><i class="bi bi-megaphone fs-1"></i><p>You haven't posted any ads yet.</p><a class="btn btn-primary" href="{{ url_for('ads.new_ad') }}">Post your first ad</a></div>
+{% endif %}
+</div>
+{% endblock %}

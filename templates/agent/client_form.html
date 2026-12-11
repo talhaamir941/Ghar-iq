@@ -1,0 +1,15 @@
+{% extends "app.html" %}
+{% from "_forms.html" import field %}
+{% block title %}{{ 'Edit client' if client else 'Add client' }} | GharIQ{% endblock %}
+{% block page_title %}{{ 'Edit client' if client else 'Add client' }}{% endblock %}
+{% block content %}
+<div class="card-lite" style="max-width:720px"><form method="post" novalidate>{{ form.hidden_tag() }}
+  <div class="row g-2">
+    <div class="col-sm-6">{{ field(form.name) }}</div><div class="col-sm-6">{{ field(form.phone, placeholder='0300 1234567') }}</div>
+    <div class="col-sm-6">{{ field(form.email) }}</div><div class="col-sm-6">{{ field(form.kind, cls='form-select') }}</div>
+    <div class="col-sm-4">{{ field(form.source, cls='form-select') }}</div><div class="col-sm-4">{{ field(form.status, cls='form-select') }}</div><div class="col-sm-4">{{ field(form.next_followup) }}</div>
+  </div>
+  <div class="mb-3">{{ form.notes.label(class_="form-label fw-semibold") }}{{ form.notes(class_="form-control", rows=3) }}</div>
+  <button class="btn btn-primary">Save client</button> <a class="btn btn-light" href="{{ url_for('clients.detail', client_id=client.id) if client else url_for('clients.index') }}">Cancel</a>
+</form></div>
+{% endblock %}

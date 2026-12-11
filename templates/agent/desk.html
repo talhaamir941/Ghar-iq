@@ -1,0 +1,59 @@
+{% extends "app.html" %}
+{% from "_macros.html" import pipeline_badge %}
+{% block title %}Agent Desk | GharIQ{% endblock %}
+{% block page_title %}Agent Desk{% endblock %}
+{% block content %}
+<div class="hero-card mb-4">
+  <h2>Hello, {{ current_user.name.split()[0] }}{% if profile.agency_name %} <small class="opacity-75">&middot; {{ profile.agency_name }}</small>{% endif %}</h2>
+  <p class="mb-0">Your clients, properties and follow-ups in one place. No more notebook.</p>
+  <div class="d-flex flex-wrap gap-2 mt-3">
+    <a class="btn btn-light" href="{{ url_for('clients.new') }}"><i class="bi bi-person-plus"></i> Add client</a>
+    <a class="btn btn-outline-light" href="{{ url_for('inventory.new') }}"><i class="bi bi-plus-circle"></i> Add property</a>
+    <a class="btn btn-outline-light" href="{{ url_for('agent.profile') }}"><i class="bi bi-gear"></i> My profile</a>
+    <a class="btn btn-outline-light" href="{{ url_for('bulk.index') }}"><i class="bi bi-file-earmark-spreadsheet"></i> Import from Excel</a>
+  </div>
+</div>
+
+<form method="get" action="{{ url_for('match.index') }}" class="card-lite mb-4">
+  <label class="form-label fw-semibold" for="deskq"><i class="bi bi-bullseye"></i> What does your client want?</label>
+  <div class="input-group"><input class="form-control" id="deskq" name="q" maxlength="500" placeholder="e.g. 10 marla house DHA Lahore up to 5 crore, 4 bedrooms">
+    <button class="btn btn-primary"><i class="bi bi-search"></i> Find matches</button></div>
+</form>
+
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3"><a class="stat-card text-decoration-none text-reset" href="{{ url_for('clients.index') }}"><div class="stat-icon"><i class="bi bi-people"></i></div><div><div class="stat-value">{{ stats.active_clients }}</div><div class="stat-label">Active clients</div></div></a></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon {{ 'danger' if stats.followups_due else '' }}"><i class="bi bi-alarm"></i></div><div><div class="stat-value">{{ stats.followups_due }}</div><div class="stat-label">Follow-ups due</div></div></div></div>
+  <div class="col-6 col-lg-3"><a class="stat-card text-decoration-none text-reset" href="{{ url_for('inventory.index') }}"><div class="stat-icon"><i class="bi bi-buildings"></i></div><div><div class="stat-value">{{ stats.available }}</div><div class="stat-label">Available properties</div></div></a></div>
+  <div class="col-6 col-lg-3"><div class="stat-card"><div class="stat-icon warn"><i class="bi bi-bullseye"></i></div><div><div class="stat-value">{{ stats.requirements }}</div><div class="stat-label">Active requirements</div></div></div></div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card-lite">
+      <h2 class="h6 mb-3">Follow-ups (next 7 days)</h2>
+      {% macro row(c, tone) %}
+      <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center gap-2" href="{{ url_for('clients.detail', client_id=c.id) }}">
+        <div><div class="fw-semibold">{{ c.name }} <span class="small text-secondary">{{ c.phone }}</span></div>
+          <div class="small text-secondary">{% if c.active_requirements %}{{ c.active_requirements[0].summary }}{% else %}No requirement added yet{% endif %}</div></div>
+        <div class="text-end text-nowrap">{{ pipeline_badge(c) }}<div class="small {{ tone }}">{{ c.next_followup.strftime('%d %b') }}</div></div>
+      </a>
+      {% endmacro %}
+      {% if overdue or due_today or upcoming %}
+      <div class="list-group list-group-flush">
+        {% if overdue %}<div class="small fw-bold text-danger mt-1">Overdue</div>{% for c in overdue %}{{ row(c, 'text-danger') }}{% endfor %}{% endif %}
+        {% if due_today %}<div class="small fw-bold text-warning mt-2">Today</div>{% for c in due_today %}{{ row(c, 'text-warning') }}{% endfor %}{% endif %}
+        {% if upcoming %}<div class="small fw-bold text-secondary mt-2">Coming up</div>{% for c in upcoming %}{{ row(c, 'text-secondary') }}{% endfor %}{% endif %}
+      </div>
+      {% else %}
+      <div class="empty-state py-4"><i class="bi bi-check2-circle fs-1"></i><p class="mb-0">Nothing due. Add follow-up dates on your clients and they appear here.</p></div>
+      {% endif %}
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-lite mb-3"><h2 class="h6 mb-3">Client pipeline</h2>
+      {% for label, n, key in pipeline %}<a class="d-flex justify-content-between text-decoration-none text-reset py-1" href="{{ url_for('clients.index', status=key) }}"><span>{{ label }}</span><strong>{{ n }}</strong></a>{% endfor %}</div>
+    <div class="card-lite"><h2 class="h6 mb-3">Inventory</h2>
+      {% for label, n in inventory %}<div class="d-flex justify-content-between py-1"><span>{{ label }}</span><strong>{{ n }}</strong></div>{% endfor %}</div>
+  </div>
+</div>
+{% endblock %}

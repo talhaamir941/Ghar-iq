@@ -1,0 +1,71 @@
+{% extends "public.html" if not current_user.is_authenticated else "app.html" %}
+{% from "_macros.html" import ad_card %}
+{% block title %}Browse Properties | GharIQ{% endblock %}
+{% block page_title %}Browse Properties{% endblock %}
+{% block content %}
+<div class="{{ 'container py-4' if not current_user.is_authenticated }}">
+<form method="get" class="card-lite mb-3" id="searchForm">
+  <div class="row g-2">
+    <div class="col-md-6 col-lg-4"><label class="form-label small mb-1" for="q">Keyword</label>
+      <input class="form-control" id="q" name="q" value="{{ args.get('q', '') }}" placeholder="Title or area, e.g. DHA" maxlength="100"></div>
+    <div class="col-6 col-lg-2"><label class="form-label small mb-1" for="purpose">Purpose</label>
+      <select class="form-select" id="purpose" name="purpose"><option value="">All</option>
+        <option value="sale" {{ 'selected' if args.get('purpose') == 'sale' }}>For sale</option>
+        <option value="rent" {{ 'selected' if args.get('purpose') == 'rent' }}>For rent</option></select></div>
+    <div class="col-6 col-lg-3"><label class="form-label small mb-1" for="city">City</label>
+      <select class="form-select" id="city" name="city"><option value="">All cities</option>
+        {% for c in cities %}<option value="{{ c }}" {{ 'selected' if args.get('city') == c }}>{{ c }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-lg-3"><label class="form-label small mb-1" for="property_type">Type</label>
+      <select class="form-select" id="property_type" name="property_type"><option value="">All types</option>
+        {% for t in types %}<option value="{{ t }}" {{ 'selected' if args.get('property_type') == t }}>{{ t|capitalize }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-lg-3"><label class="form-label small mb-1" for="min_price">Min price (PKR)</label>
+      <input class="form-control" type="number" min="0" id="min_price" name="min_price" value="{{ args.get('min_price', '') }}"></div>
+    <div class="col-6 col-lg-3"><label class="form-label small mb-1" for="max_price">Max price (PKR)</label>
+      <input class="form-control" type="number" min="0" id="max_price" name="max_price" value="{{ args.get('max_price', '') }}"></div>
+    <div class="col-6 col-lg-2"><label class="form-label small mb-1" for="bedrooms">Bedrooms</label>
+      <select class="form-select" id="bedrooms" name="bedrooms"><option value="">Any</option>
+        {% for n in range(1, 6) %}<option value="{{ n }}" {{ 'selected' if args.get('bedrooms') == n }}>{{ n }}{{ '+' if n == 5 else '' }}{{ ' and up' if n < 5 }}</option>{% endfor %}</select></div>
+    <div class="col-6 col-lg-2"><label class="form-label small mb-1" for="min_size">Min size</label>
+      <input class="form-control" type="number" step="any" min="0" id="min_size" name="min_size" value="{{ args.get('min_size', '') }}"></div>
+    <div class="col-6 col-lg-2"><label class="form-label small mb-1" for="max_size">Max size</label>
+      <input class="form-control" type="number" step="any" min="0" id="max_size" name="max_size" value="{{ args.get('max_size', '') }}"></div>
+    <div class="col-6 col-lg-2"><label class="form-label small mb-1" for="size_unit">Size unit</label>
+      <select class="form-select" id="size_unit" name="size_unit">
+        {% for u in units %}<option value="{{ u }}" {{ 'selected' if args.get('size_unit', 'marla') == u }}>{{ u }}</option>{% endfor %}</select></div>
+    <div class="col-12 col-lg-1 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit" title="Search"><i class="bi bi-search"></i></button></div>
+  </div>
+</form>
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <div class="text-secondary"><strong class="text-body">{{ pagination.total }}</strong> {{ 'property' if pagination.total == 1 else 'properties' }} found
+    {% if args %}&middot; <a href="{{ url_for('listings.index') }}">Clear filters</a>{% endif %}</div>
+  <form method="get" class="d-flex align-items-center gap-2" id="sortForm">
+    {% for key, value in args.items() if key != 'sort' %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+    <label class="small text-secondary mb-0" for="sort">Sort</label>
+    <select class="form-select form-select-sm" id="sort" name="sort">
+      {% for key, label in sorts.items() %}<option value="{{ key }}" {{ 'selected' if args.get('sort', 'newest') == key }}>{{ label }}</option>{% endfor %}
+    </select>
+  </form>
+</div>
+
+{% if pagination.items %}
+<div class="row g-3">
+  {% for p in pagination.items %}<div class="col-sm-6 col-xl-4">{{ ad_card(p, p.id in fav_ids) }}</div>{% endfor %}
+</div>
+{% if pagination.pages > 1 %}
+<nav class="mt-4"><ul class="pagination justify-content-center flex-wrap">
+  <li class="page-item {{ 'disabled' if not pagination.has_prev }}"><a class="page-link" href="{{ url_for('listings.index', page=pagination.prev_num, **args) if pagination.has_prev else '#' }}">Previous</a></li>
+  {% for n in pagination.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=2) %}
+    {% if n %}<li class="page-item {{ 'active' if n == pagination.page }}"><a class="page-link" href="{{ url_for('listings.index', page=n, **args) }}">{{ n }}</a></li>
+    {% else %}<li class="page-item disabled"><span class="page-link">&hellip;</span></li>{% endif %}
+  {% endfor %}
+  <li class="page-item {{ 'disabled' if not pagination.has_next }}"><a class="page-link" href="{{ url_for('listings.index', page=pagination.next_num, **args) if pagination.has_next else '#' }}">Next</a></li>
+</ul></nav>
+{% endif %}
+{% else %}
+<div class="card-lite empty-state"><i class="bi bi-house-slash fs-1"></i>
+  <p>No properties match your search.</p>
+  {% if args %}<a class="btn btn-primary" href="{{ url_for('listings.index') }}">Clear filters</a>{% endif %}</div>
+{% endif %}
+</div>
+{% endblock %}

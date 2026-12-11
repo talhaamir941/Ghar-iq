@@ -1,0 +1,29 @@
+{% extends "app.html" %}
+{% from "_macros.html" import pipeline_badge %}
+{% block title %}Clients | GharIQ{% endblock %}
+{% block page_title %}Clients{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3 gap-2 flex-wrap">
+  <ul class="nav nav-pills gap-1">
+    <li class="nav-item"><a class="nav-link {{ 'active' if status == 'active' }}" href="{{ url_for('clients.index', q=q) }}">Active <span class="badge text-bg-light">{{ counts['active'] }}</span></a></li>
+    {% for key, label in pipeline %}<li class="nav-item"><a class="nav-link {{ 'active' if status == key }}" href="{{ url_for('clients.index', status=key, q=q) }}">{{ label.split(' (')[0] }} <span class="badge text-bg-light">{{ counts[key] }}</span></a></li>{% endfor %}
+    <li class="nav-item"><a class="nav-link {{ 'active' if status == 'all' }}" href="{{ url_for('clients.index', status='all', q=q) }}">All <span class="badge text-bg-light">{{ counts['all'] }}</span></a></li>
+  </ul>
+  <div class="d-flex gap-2"><a class="btn btn-outline-primary" href="{{ url_for('bulk.index') }}"><i class="bi bi-file-earmark-spreadsheet"></i> Import Excel</a>
+  <a class="btn btn-primary" href="{{ url_for('clients.new') }}"><i class="bi bi-person-plus"></i> Add client</a></div>
+</div>
+<form method="get" class="card-lite mb-3"><input type="hidden" name="status" value="{{ status }}">
+  <div class="row g-2"><div class="col-sm-9"><input class="form-control" name="q" value="{{ q }}" placeholder="Search by name or phone"></div><div class="col-sm-3"><button class="btn btn-primary w-100"><i class="bi bi-search"></i> Search</button></div></div></form>
+<div class="card-lite p-0">
+{% if clients %}
+<div class="table-responsive"><table class="table align-middle mb-0">
+  <thead><tr><th>Client</th><th>Looking for</th><th>Status</th><th>Follow-up</th></tr></thead><tbody>
+  {% for c in clients %}<tr>
+    <td><a class="fw-semibold text-decoration-none" href="{{ url_for('clients.detail', client_id=c.id) }}">{{ c.name }}</a><div class="small text-secondary">{{ c.kind|capitalize }} &middot; {{ c.phone }}</div></td>
+    <td class="small">{% if c.active_requirements %}{{ c.active_requirements[0].summary }}{% if c.active_requirements|length > 1 %} <span class="text-secondary">+{{ c.active_requirements|length - 1 }} more</span>{% endif %}{% else %}<span class="text-secondary">No requirement yet</span>{% endif %}</td>
+    <td>{{ pipeline_badge(c) }}</td>
+    <td class="small text-nowrap">{% if c.next_followup %}<span class="{{ 'text-danger fw-bold' if c.next_followup < today else '' }}">{{ c.next_followup.strftime('%d %b %Y') }}</span>{% else %}-{% endif %}</td>
+  </tr>{% endfor %}</tbody></table></div>
+{% else %}<div class="empty-state"><i class="bi bi-people fs-1"></i><p>No clients here yet.</p><a class="btn btn-primary" href="{{ url_for('clients.new') }}">Add your first client</a></div>{% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "app.html" %}
+{% block title %}Find Matches | GharIQ{% endblock %}
+{% block page_title %}Find Matches{% endblock %}
+{% block content %}
+<form method="get" class="card-lite mb-3">
+  <label class="form-label fw-semibold" for="q">Type what the client wants</label>
+  <textarea class="form-control mb-2" id="q" name="q" rows="2" maxlength="500" placeholder="e.g. 10 marla house DHA Lahore up to 5 crore, 4 bedrooms">{{ q }}</textarea>
+  <div class="small text-secondary mb-2">English or Roman Urdu both work. Try:
+    {% for e in examples %}<a href="#" class="example-chip" data-example="{{ e }}">{{ e }}</a>{% if not loop.last %} &middot; {% endif %}{% endfor %}</div>
+  <div class="row g-2 align-items-end">
+    <div class="col-md-5"><label class="form-label small mb-1" for="client">For client (optional)</label>
+      <select class="form-select form-select-sm" id="client" name="client"><option value="">No client</option>
+        {% for c in clients %}<option value="{{ c.id }}" {{ 'selected' if client and client.id == c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+    <div class="col-md-4"><div class="form-check"><input class="form-check-input" type="checkbox" name="hold" value="1" id="hold" {{ 'checked' if hold }}><label class="form-check-label small" for="hold">Include properties on hold</label></div></div>
+    <div class="col-md-3"><button class="btn btn-primary w-100"><i class="bi bi-search"></i> Find matches</button></div>
+  </div>
+</form>
+
+{% if req %}
+<div class="card-lite mb-3">
+  {% if saved_req %}<div class="small text-secondary mb-1">Saved requirement for <a href="{{ url_for('clients.detail', client_id=client.id) }}">{{ client.name }}</a></div>
+  {% else %}<div class="small text-secondary mb-1">I understood:</div>{% endif %}
+  <div class="fs-5 fw-semibold">{{ req.summary }}</div>
+  {% if parsed %}
+    {% for w in parsed.warnings %}<div class="small text-warning-emphasis"><i class="bi bi-info-circle"></i> {{ w }}</div>{% endfor %}
+    {% if parsed.understood %}
+    <form method="post" action="{{ url_for('match.save') }}" class="row g-2 align-items-center mt-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="q" value="{{ q }}">
+      {% for key, value in parsed.fields.items() %}<input type="hidden" name="{{ key }}" value="{{ '' if value is none else value }}">{% endfor %}
+      <div class="col-sm-5"><select class="form-select form-select-sm" name="client_id" required aria-label="Client">
+        <option value="">Save as a requirement for...</option>{% for c in clients %}<option value="{{ c.id }}" {{ 'selected' if client and client.id == c.id }}>{{ c.name }}</option>{% endfor %}</select></div>
+      <div class="col-auto"><button class="btn btn-sm btn-outline-primary"><i class="bi bi-bookmark-plus"></i> Save requirement</button></div>
+    </form>
+    {% endif %}
+  {% endif %}
+</div>
+
+<h2 class="h6 mb-3">{{ match_count }} matching {{ 'property' if match_count == 1 else 'properties' }}{% if match_count > matches|length %} (showing the best {{ matches|length }}){% endif %}</h2>
+{% for m in matches %}
+{% set i = m.item %}
+<div class="card-lite mb-3 match-card">
+  <div class="d-flex gap-3">
+    <div class="score score-{{ 'high' if m.score >= 85 else 'mid' if m.score >= 65 else 'low' }}"><span>{{ m.score }}</span><small>%</small></div>
+    <div class="flex-fill">
+      <div class="d-flex flex-wrap justify-content-between gap-2">
+        <div><a class="fw-semibold text-decoration-none" href="{{ url_for('inventory.detail', item_id=i.id) }}">{{ i.title }}</a>
+          <div class="small text-secondary">{{ i.type_label }} &middot; {{ i.area }}, {{ i.city }} &middot; {{ i|size_label }}{% if i.property_type != 'plot' and i.bedrooms %} &middot; {{ i.bedrooms }} bed{% endif %}</div></div>
+        <div class="text-end"><div class="fw-bold">{{ i.asking_price|pkr }}{% if i.purpose == 'rent' %}<small class="text-secondary fw-normal">/mo</small>{% endif %}</div>
+          <span class="badge text-bg-light border">{{ m.label }}</span>
+          {% for t in m.tags %}<span class="badge {{ 'text-bg-warning' if t == 'stretch' else 'text-bg-info' }}">{{ t|capitalize }}</span>{% endfor %}
+          {% if i.status == 'on_hold' %}<span class="badge text-bg-secondary">On hold</span>{% endif %}</div>
+      </div>
+      <ul class="reasons list-unstyled mb-2 mt-2">
+        {% for kind, text in m.reasons %}<li class="{{ 'text-success' if kind == 'ok' else 'text-warning-emphasis' }}"><i class="bi bi-{{ 'check-circle' if kind == 'ok' else 'exclamation-circle' }}"></i> {{ text }}</li>{% endfor %}
+      </ul>
+      <div class="small text-secondary"><i class="bi bi-lock"></i> Owner: {{ i.owner_name }} &middot; <a href="tel:{{ i.owner_phone }}">{{ i.owner_phone }}</a>{% if i.min_price %} &middot; lowest accepted {{ i.min_price|pkr }}{% endif %}</div>
+    </div>
+  </div>
+</div>
+{% else %}
+<div class="card-lite empty-state"><i class="bi bi-search fs-1"></i>
+  <p>{% if inventory_total == 0 %}Your inventory is empty. Add properties or import them from Excel first.{% else %}No property in your inventory matches closely enough. Try a higher budget, another area, or remove the bedroom limit.{% endif %}</p>
+  {% if inventory_total == 0 %}<a class="btn btn-primary" href="{{ url_for('inventory.new') }}">Add a property</a>{% endif %}</div>
+{% endfor %}
+
+{% if draft %}
+<div class="card-lite mt-4">
+  <h2 class="h6"><i class="bi bi-whatsapp text-success"></i> Message to send {{ client.name if client else 'the client' }}</h2>
+  <p class="small text-secondary">The top 3 matches. Only public details are included: never the owner or the lowest price. Edit it freely.</p>
+  <textarea class="form-control mb-2" id="waText" rows="9" data-base="{{ wa_base }}">{{ draft }}</textarea>
+  <a class="btn btn-success" id="waLink" href="{{ wa_link }}" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i> Open WhatsApp</a>
+  <button type="button" class="btn btn-light" id="waCopy"><i class="bi bi-clipboard"></i> Copy text</button>
+  {% if not client %}<span class="small text-secondary ms-2">Choose a client above to open their chat directly.</span>{% endif %}
+</div>
+{% endif %}
+{% endif %}
+{% endblock %}

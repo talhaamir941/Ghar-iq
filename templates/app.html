@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="app-shell">
+  <aside class="sidebar d-none d-lg-flex">{% include "_sidebar.html" %}</aside>
+  <div class="offcanvas offcanvas-start sidebar-offcanvas" tabindex="-1" id="mobileNav">
+    <div class="offcanvas-header justify-content-end"><button type="button" class="btn-close btn-close-white" data-bs-dismiss="offcanvas"></button></div>
+    <div class="offcanvas-body d-flex flex-column p-0">{% include "_sidebar.html" %}</div>
+  </div>
+  <div class="main">
+    <header class="topbar">
+      <button class="btn btn-light d-lg-none" data-bs-toggle="offcanvas" data-bs-target="#mobileNav" aria-label="Menu"><i class="bi bi-list"></i></button>
+      <h1 class="topbar-title">{% block page_title %}{% endblock %}</h1>
+      <div class="topbar-actions">
+        {% if current_user.is_authenticated and current_user.is_seller and request.endpoint != 'ads.new_ad' %}
+        <a class="btn btn-accent btn-sm" href="{{ url_for('ads.new_ad') }}"><i class="bi bi-plus-circle"></i><span class="d-none d-sm-inline"> Post an ad</span></a>
+        {% elif current_user.is_authenticated and not current_user.is_admin and request.endpoint != 'listings.index' %}
+        <a class="btn btn-soft btn-sm" href="{{ url_for('listings.index') }}"><i class="bi bi-search"></i><span class="d-none d-sm-inline"> Browse</span></a>
+        {% endif %}
+      </div>
+    </header>
+    <main class="content">{% block content %}{% endblock %}</main>
+  </div>
+</div>
+{% endblock %}

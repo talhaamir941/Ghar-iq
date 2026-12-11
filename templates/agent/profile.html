@@ -1,0 +1,17 @@
+{% extends "app.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Agent Profile | GharIQ{% endblock %}
+{% block page_title %}Agent Profile{% endblock %}
+{% block content %}
+<div class="card-lite" style="max-width:640px">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    {{ field(form.agency_name, placeholder='e.g. Al-Madina Estate') }}
+    {{ field(form.city, cls='form-select') }}
+    {{ field(form.whatsapp, placeholder='0300 1234567') }}
+    {{ field(form.default_commission) }}
+    <div class="form-text mb-3">The default commission is filled in for every new property. The WhatsApp number is shown on public ads you publish. Owner details are never shown publicly.</div>
+    <button class="btn btn-primary">Save profile</button>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,65 @@
+{% extends "app.html" %}
+{% from "_forms.html" import field %}
+{% block title %}{{ 'Edit ad' if prop else 'Post an ad' }} | GharIQ{% endblock %}
+{% block page_title %}{{ 'Edit ad' if prop else 'Post an Ad' }}{% endblock %}
+{% block content %}
+{% if prop and prop.status == 'rejected' and prop.rejection_reason %}
+<div class="alert alert-danger"><strong>This ad was rejected:</strong> {{ prop.rejection_reason }}. Fix the problem and save to send it for review again.</div>
+{% endif %}
+<form method="post" enctype="multipart/form-data" novalidate id="adForm" data-max-images="{{ max_images }}" data-existing="{{ prop.images|length if prop else 0 }}">
+  {{ form.hidden_tag() }}
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card-lite mb-3">
+        <h2 class="h6 mb-3">Basic details</h2>
+        {{ field(form.title, placeholder='e.g. 10 Marla house with garden in DHA Phase 5') }}
+        <div class="row g-2">
+          <div class="col-sm-6">{{ field(form.purpose, cls='form-select') }}</div>
+          <div class="col-sm-6">{{ field(form.property_type, cls='form-select') }}</div>
+          <div class="col-sm-6">{{ field(form.city, cls='form-select') }}</div>
+          <div class="col-sm-6">{{ field(form.area, placeholder='e.g. DHA Phase 5') }}</div>
+        </div>
+        {{ field(form.address) }}
+      </div>
+      <div class="card-lite mb-3">
+        <h2 class="h6 mb-3">Price and size</h2>
+        <div class="row g-2">
+          <div class="col-sm-6">{{ field(form.price, placeholder='e.g. 25000000') }}<div class="form-text mt-n2 mb-3">For rent, enter the monthly rent.</div></div>
+          <div class="col-6 col-sm-3">{{ field(form.size_value) }}</div>
+          <div class="col-6 col-sm-3">{{ field(form.size_unit, cls='form-select') }}</div>
+          <div class="col-6">{{ field(form.bedrooms) }}</div>
+          <div class="col-6">{{ field(form.bathrooms) }}</div>
+        </div>
+        <div class="form-text">Bedrooms and bathrooms are ignored for plots.</div>
+      </div>
+      <div class="card-lite">
+        <h2 class="h6 mb-3">Description and contact</h2>
+        <div class="mb-3">{{ form.description.label(class_="form-label fw-semibold") }}
+          {{ form.description(class_="form-control" ~ (' is-invalid' if form.description.errors else ''), rows=6, placeholder="Describe the property: condition, facilities, nearby places...") }}
+          {% for e in form.description.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}</div>
+        {{ field(form.contact_phone) }}
+        <div class="form-text">Your phone number is shown only to signed-in users.</div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card-lite mb-3">
+        <h2 class="h6 mb-3">Photos</h2>
+        {% if prop and prop.images %}
+        <p class="small text-secondary">Tick a photo to remove it.</p>
+        <div class="row g-2 mb-3">
+          {% for img in prop.images %}
+          <div class="col-6"><label class="photo-tile"><img src="{{ image_url(img.filename, 'thumb') }}" alt="">
+            <span><input type="checkbox" name="remove_images" value="{{ img.id }}" class="remove-check"> Remove</span></label></div>
+          {% endfor %}
+        </div>
+        {% endif %}
+        <input class="form-control" type="file" name="images" id="images" accept=".jpg,.jpeg,.png,.webp" multiple>
+        <div class="form-text">Up to {{ max_images }} photos in total (JPG, PNG or WebP, 5 MB each). The first photo is the cover.</div>
+        <div class="row g-2 mt-1" id="preview"></div>
+      </div>
+      <button class="btn btn-primary w-100 btn-lg" type="submit"><i class="bi bi-send"></i> {{ 'Save and resubmit' if prop else 'Submit for approval' }}</button>
+      <a class="btn btn-light w-100 mt-2" href="{{ url_for('ads.my_ads') }}">Cancel</a>
+    </div>
+  </div>
+</form>
+{% endblock %}

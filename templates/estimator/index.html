@@ -1,0 +1,51 @@
+{% extends "app.html" %}
+{% from "_forms.html" import field %}
+{% block title %}Price Estimator | GharIQ{% endblock %}
+{% block page_title %}AI Price Estimator{% endblock %}
+{% block content %}
+{% if not ready %}
+<div class="alert alert-warning">
+  <strong><i class="bi bi-exclamation-triangle"></i> The price model is not set up yet.</strong>
+  <div class="small mt-1">{{ problem }}</div>
+  <div class="small mt-1">Copy <code>home_price_model.pkl</code> into the <code>ml/</code> folder and refresh. See the README (AI price estimator).</div>
+</div>
+{% endif %}
+{% if error %}<div class="alert alert-danger">{{ error }}</div>{% endif %}
+
+{% if result %}
+<div class="card-lite mb-3" style="max-width:760px">
+  <div class="small text-secondary">Estimated {{ 'monthly rent' if result.rent else 'price' }}</div>
+  <div class="display-6 fw-bold text-primary">{{ result.price|pkr }}{% if result.rent %}<small class="fs-6 text-secondary"> / month</small>{% endif %}</div>
+  <div class="small text-secondary mt-1">PKR {{ '{:,}'.format(result.price) }}. This is a computer estimate from past listings, not a valuation. Real prices depend on condition, street, demand and negotiation.</div>
+</div>
+{% endif %}
+
+<div class="alert alert-info small" style="max-width:760px"><i class="bi bi-info-circle"></i> The model was trained on <strong>Islamabad</strong> listings only (sale prices and monthly rents), so it cannot estimate other cities.</div>
+<div class="card-lite" style="max-width:760px">
+  <form method="post" novalidate>
+    {{ form.hidden_tag() }}
+    <div class="row g-3">
+      <div class="col-md-6">{{ field(form.purpose, cls='form-select') }}</div>
+      <div class="col-md-6">{{ field(form.property_type, cls='form-select') }}</div>
+    </div>
+    <div class="mb-3">
+      {{ form.location.label(class_="form-label fw-semibold") }}
+      {{ form.location(class_="form-control" ~ (" is-invalid" if form.location.errors else ""), placeholder="e.g. F-8, Islamabad, Islamabad Capital", list="locationList", autocomplete="off") }}
+      {% for e in form.location.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
+      <div class="form-text">Start typing an Islamabad sector or society (e.g. F-8, G-13, Bani Gala) and pick from the list.</div>
+      {% if locations %}<datalist id="locationList">{% for l in locations %}<option value="{{ l }}">{% endfor %}</datalist>{% endif %}
+    </div>
+    <div class="row g-3">
+      <div class="col-6 col-md-4">{{ field(form.size_value) }}</div>
+      <div class="col-6 col-md-4">{{ field(form.size_unit, cls='form-select') }}</div>
+      <div class="col-md-4">{{ field(form.built_year) }}</div>
+    </div>
+    <div class="row g-3">
+      <div class="col-4">{{ field(form.bedrooms) }}</div>
+      <div class="col-4">{{ field(form.bathrooms) }}</div>
+      <div class="col-4">{{ field(form.parking) }}</div>
+    </div>
+    <button class="btn btn-primary" {{ 'disabled' if not ready }}><i class="bi bi-graph-up-arrow"></i> Estimate price</button>
+  </form>
+</div>
+{% endblock %}

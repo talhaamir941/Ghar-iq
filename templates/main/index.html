@@ -1,0 +1,73 @@
+{% extends "public.html" %}
+{% from "_macros.html" import ad_card %}
+{% block title %}GharIQ | Property portal with AI price estimates{% endblock %}
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <h1>Find a home. Post an ad. Check the price.</h1>
+    <p>GharIQ brings buyers, sellers and agents together, with an AI price estimator to help you judge what a property is really worth.</p>
+    <form method="get" action="{{ url_for('listings.index') }}" class="hero-search">
+      <div class="seg" role="radiogroup" aria-label="Buy or rent">
+        <input type="radio" name="purpose" id="hs-sale" value="sale" checked><label class="seg-btn" for="hs-sale">Buy</label>
+        <input type="radio" name="purpose" id="hs-rent" value="rent"><label class="seg-btn" for="hs-rent">Rent</label>
+      </div>
+      <div class="row g-2">
+        <div class="col-12 col-md-3"><select class="form-select" name="city" aria-label="City"><option value="">All cities</option>{% for c in cities %}<option>{{ c }}</option>{% endfor %}</select></div>
+        <div class="col-6 col-md-3"><select class="form-select" name="property_type" aria-label="Type"><option value="">All types</option>{% for t in types %}<option value="{{ t }}">{{ t|capitalize }}</option>{% endfor %}</select></div>
+        <div class="col-6 col-md-3"><input class="form-control" name="q" placeholder="Area or keyword" maxlength="100" aria-label="Keyword"></div>
+        <div class="col-12 col-md-3"><button class="btn btn-primary w-100 h-100" type="submit"><i class="bi bi-search"></i> Search properties</button></div>
+      </div>
+    </form>
+    <div class="hero-cta">
+      {% if not current_user.is_authenticated %}
+      <a class="btn btn-accent btn-lg" href="{{ url_for('auth.register') }}"><i class="bi bi-person-plus"></i> Create free account</a>
+      {% elif current_user.is_seller %}
+      <a class="btn btn-accent btn-lg" href="{{ url_for('ads.new_ad') }}"><i class="bi bi-plus-circle"></i> Post a new ad</a>
+      {% else %}
+      <a class="btn btn-accent btn-lg" href="{{ url_for('main.dashboard') }}"><i class="bi bi-grid-1x2"></i> Open dashboard</a>
+      {% endif %}
+      <a class="btn btn-outline-light btn-lg" href="{{ url_for('estimator.index') }}"><i class="bi bi-graph-up-arrow"></i> Try the price estimator</a>
+    </div>
+  </div>
+</section>
+
+<section class="container py-5">
+  {% if city_counts %}
+  <div class="mb-4"><h2 class="h5 mb-3">Browse by city</h2>
+    <div class="d-flex flex-wrap gap-2">
+      {% for city, n in city_counts %}<a class="city-chip" href="{{ url_for('listings.index', city=city) }}">{{ city }} <span>{{ n }}</span></a>{% endfor %}
+    </div></div>
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="h5 mb-0">Latest properties</h2>
+    <a class="btn btn-soft btn-sm" href="{{ url_for('listings.index') }}">View all {{ total_live }} <i class="bi bi-grid-3x3-gap"></i></a>
+  </div>
+  {% if latest %}
+  <div class="row g-3">{% for p in latest %}<div class="col-sm-6 col-lg-4">{{ ad_card(p, p.id in fav_ids) }}</div>{% endfor %}</div>
+  {% else %}
+  <div class="card-lite empty-state"><i class="bi bi-house-add fs-1"></i><p>No live properties yet. Sellers can post the first ad.</p>
+    <a class="btn btn-primary" href="{{ url_for('auth.register') }}"><i class="bi bi-megaphone"></i> Become a seller</a></div>
+  {% endif %}
+</section>
+
+<section class="container pb-5">
+  <div class="row g-3">
+    <div class="col-md-4"><div class="card-lite h-100 d-flex flex-column"><div class="feat-icon"><i class="bi bi-megaphone"></i></div><h2 class="h6">Post property ads</h2><p class="text-secondary small">Sellers and agents list houses, plots and flats with photos. Every ad is checked before it goes live.</p>
+      <a class="btn btn-soft btn-sm mt-auto align-self-start" href="{{ url_for('ads.new_ad') if current_user.is_authenticated and current_user.is_seller else url_for('auth.register') }}"><i class="bi bi-plus-circle"></i> Post an ad</a></div></div>
+    <div class="col-md-4"><div class="card-lite h-100 d-flex flex-column"><div class="feat-icon"><i class="bi bi-search"></i></div><h2 class="h6">Search and filter</h2><p class="text-secondary small">Narrow down by city, area, price, size and bedrooms, then save the ones you like.</p>
+      <a class="btn btn-soft btn-sm mt-auto align-self-start" href="{{ url_for('listings.index') }}"><i class="bi bi-search"></i> Search properties</a></div></div>
+    <div class="col-md-4"><div class="card-lite h-100 d-flex flex-column"><div class="feat-icon"><i class="bi bi-graph-up-arrow"></i></div><h2 class="h6">AI price estimate</h2><p class="text-secondary small">Enter a property's details and get a predicted fair price range for it.</p>
+      <a class="btn btn-soft btn-sm mt-auto align-self-start" href="{{ url_for('estimator.index') }}"><i class="bi bi-calculator"></i> Estimate a price</a></div></div>
+  </div>
+</section>
+
+{% if not current_user.is_authenticated %}
+<section class="container pb-4">
+  <div class="cta-band">
+    <div><h2>Selling or renting out a property?</h2><p>Create a free account and post your first ad in a few minutes.</p></div>
+    <div class="d-flex flex-wrap gap-2"><a class="btn btn-accent btn-lg" href="{{ url_for('auth.register') }}"><i class="bi bi-person-plus"></i> Create free account</a><a class="btn btn-outline-light btn-lg" href="{{ url_for('auth.login') }}">Sign in</a></div>
+  </div>
+</section>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,102 @@
+{% extends "public.html" if not current_user.is_authenticated else "app.html" %}
+{% from "_macros.html" import status_badge %}
+{% block title %}{{ prop.title }} | GharIQ{% endblock %}
+{% block page_title %}Ad details{% endblock %}
+{% block content %}
+<div class="{{ 'container py-4' if not current_user.is_authenticated }}">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <a class="btn btn-soft btn-sm" href="{{ url_for('listings.index') }}"><i class="bi bi-arrow-left"></i> Back to listings</a>
+  <button type="button" class="btn btn-outline-secondary btn-sm" data-copy-link><i class="bi bi-link-45deg"></i> Copy link</button>
+</div>
+{% if prop.status != 'approved' %}
+<div class="alert alert-{{ 'warning' if prop.status == 'pending' else 'danger' if prop.status == 'rejected' else 'secondary' }}">
+  Status: <strong>{{ prop.status|capitalize }}</strong>. {% if prop.status == 'pending' %}Only you and the admins can see this ad until it is approved.{% elif prop.status == 'rejected' %}Reason: {{ prop.rejection_reason }}{% else %}This property has been sold.{% endif %}
+</div>
+{% endif %}
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card-lite p-2 mb-3">
+      {% if prop.images %}
+      <div id="gallery" class="carousel slide">
+        <div class="carousel-inner rounded">
+          {% for img in prop.images %}<div class="carousel-item {{ 'active' if loop.first }}"><img class="gallery-img" src="{{ image_url(img.filename, 'full') }}" alt="Photo {{ loop.index }} of {{ prop.title }}"></div>{% endfor %}
+        </div>
+        {% if prop.images|length > 1 %}
+        <button class="carousel-control-prev" type="button" data-bs-target="#gallery" data-bs-slide="prev"><span class="carousel-control-prev-icon"></span></button>
+        <button class="carousel-control-next" type="button" data-bs-target="#gallery" data-bs-slide="next"><span class="carousel-control-next-icon"></span></button>
+        {% endif %}
+      </div>
+      {% endif %}
+    </div>
+    <div class="card-lite mb-3">
+      <h1 class="h4">{{ prop.title }}</h1>
+      <div class="text-secondary mb-3"><i class="bi bi-geo-alt"></i> {{ prop.area }}, {{ prop.city }}{% if prop.address %} &middot; {{ prop.address }}{% endif %}</div>
+      <h2 class="section-h">Description</h2>
+      <p class="pre mb-0">{{ prop.description }}</p>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card-lite mb-3">
+      <div class="price-tag">{{ prop.price|pkr }}{% if prop.purpose == 'rent' %}<small>/month</small>{% endif %}</div>
+      <span class="badge text-bg-primary">For {{ prop.purpose }}</span> <span class="badge text-bg-light border">{{ prop.type_label }}</span>
+      <dl class="row mt-3 mb-0 small">
+        <dt class="col-5">Size</dt><dd class="col-7">{{ prop|size_label }}</dd>
+        <dt class="col-5">Area (sq ft)</dt><dd class="col-7">{{ '{:,.0f}'.format(prop.size_sqft) }}</dd>
+        {% if prop.property_type != 'plot' %}
+        <dt class="col-5">Bedrooms</dt><dd class="col-7">{{ prop.bedrooms }}</dd>
+        <dt class="col-5">Bathrooms</dt><dd class="col-7">{{ prop.bathrooms }}</dd>
+        {% endif %}
+        <dt class="col-5">Posted</dt><dd class="col-7">{{ prop.created_display }}</dd>
+        <dt class="col-5">Views</dt><dd class="col-7">{{ prop.views }}</dd>
+      </dl>
+    </div>
+    {% if prop.status == 'approved' and not is_owner %}
+    {% if current_user.is_authenticated %}
+    <form method="post" action="{{ url_for('favourites.toggle', ad_id=prop.id) }}" class="mb-3">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="next" value="{{ request.path }}">
+      <button class="btn {{ 'btn-danger' if is_fav else 'btn-outline-danger' }} w-100"><i class="bi bi-heart{{ '-fill' if is_fav }}"></i> {{ 'Saved (click to remove)' if is_fav else 'Save this property' }}</button>
+    </form>
+    {% else %}
+    <a class="btn btn-outline-danger w-100 mb-3" href="{{ url_for('auth.login', next=request.path) }}"><i class="bi bi-heart"></i> Sign in to save</a>
+    {% endif %}
+    {% endif %}
+    <div class="card-lite mb-3">
+      <h2 class="section-h">Contact seller</h2>
+      <div class="fw-semibold mb-1">{{ prop.owner.name }}</div>
+      {% if current_user.is_authenticated %}
+        <a class="btn btn-primary w-100" href="tel:{{ prop.contact_phone }}"><i class="bi bi-telephone"></i> {{ prop.contact_phone }}</a>
+      {% else %}
+        <p class="small text-secondary">Sign in to see the phone number.</p>
+        <a class="btn btn-primary w-100" href="{{ url_for('auth.login', next=request.path) }}">Sign in</a>
+      {% endif %}
+    </div>
+    {% if prop.status == 'approved' and not is_owner and current_user.is_authenticated %}
+    <div class="card-lite mb-3">
+      <h2 class="section-h">Send a message</h2>
+      <form method="post" action="{{ url_for('inquiries.send', ad_id=prop.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <textarea class="form-control mb-2" name="message" rows="4" minlength="10" maxlength="1000" required placeholder="Hello, is this property still available? I would like to visit."></textarea>
+        <button class="btn btn-primary w-100"><i class="bi bi-send"></i> Send message</button>
+        <div class="form-text">The seller sees your name, email and phone (if added).</div>
+      </form>
+    </div>
+    <button class="btn btn-link btn-sm text-secondary p-0" data-bs-toggle="modal" data-bs-target="#reportModal"><i class="bi bi-flag"></i> Report this ad</button>
+    {% endif %}
+    {% if is_owner and prop.status != 'sold' %}<a class="btn btn-light w-100 mt-3" href="{{ url_for('ads.edit_ad', ad_id=prop.id) }}"><i class="bi bi-pencil"></i> Edit this ad</a>{% endif %}
+  </div>
+</div>
+{% if prop.status == 'approved' and not is_owner and current_user.is_authenticated %}
+<div class="modal fade" id="reportModal" tabindex="-1"><div class="modal-dialog modal-dialog-centered"><div class="modal-content">
+  <form method="post" action="{{ url_for('reports.submit', ad_id=prop.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="modal-header"><h5 class="modal-title">Report this ad</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+    <div class="modal-body">
+      <label class="form-label fw-semibold" for="reason">Reason</label>
+      <select class="form-select mb-3" id="reason" name="reason">{% for value, label in report_reasons %}<option value="{{ value }}">{{ label }}</option>{% endfor %}</select>
+      <label class="form-label fw-semibold" for="details">Details (optional)</label>
+      <textarea class="form-control" id="details" name="details" rows="3" maxlength="500"></textarea>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button><button class="btn btn-danger">Send report</button></div>
+  </form></div></div></div>
+{% endif %}
+{% endblock %}
