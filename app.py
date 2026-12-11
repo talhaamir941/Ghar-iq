@@ -20,7 +20,7 @@ def _bootstrap_admin():
     Does nothing when they are not set or that email already exists. Remove the variables once you can sign in."""
     email = os.getenv("ADMIN_EMAIL", "").strip().lower()
     password = os.getenv("ADMIN_PASSWORD", "")
-    if not email or len(password) < 8:
+    if "@" not in email or len(password) < 8 or "paste" in (email + password).lower():   # skip unfilled templates
         return
     try:
         if User.query.filter_by(email=email).first() is None:
