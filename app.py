@@ -2,7 +2,7 @@
 import os
 
 import click
-from flask import Flask, render_template
+from flask import Flask, render_template, url_for
 from werkzeug.exceptions import HTTPException
 from werkzeug.middleware.proxy_fix import ProxyFix
 
@@ -91,6 +91,15 @@ def create_app(test_config=None):
                 counts["pending_ads"] = Property.query.filter_by(status="pending").count()
                 counts["open_reports"] = Report.query.filter_by(status="open").count()
         return {"nav": counts}
+
+    @app.template_global("static_v")
+    def static_v(filename):
+        """Static file URL with ?v=<last change time>, so browsers fetch the new file after an update."""
+        try:
+            version = int(os.path.getmtime(os.path.join(app.static_folder, filename)))
+        except OSError:
+            version = 0
+        return url_for("static", filename=filename, v=version)
 
     app.add_template_filter(format_pkr, "pkr")
 
