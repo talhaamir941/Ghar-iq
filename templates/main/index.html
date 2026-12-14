@@ -5,7 +5,7 @@
 <section class="hero">
   <div class="container">
     <h1>Find a home. Post an ad. Check the price.</h1>
-    <p>GharIQ brings buyers, sellers and agents together, with an AI price estimator to help you judge what a property is really worth.</p>
+    <p class="d-none d-sm-block">GharIQ brings buyers, sellers and agents together, with an AI price estimator to help you judge what a property is really worth.</p>
     <form method="get" action="{{ url_for('listings.index') }}" class="hero-search">
       <div class="seg" role="radiogroup" aria-label="Buy or rent">
         <input type="radio" name="purpose" id="hs-sale" value="sale" checked><label class="seg-btn" for="hs-sale">Buy</label>
@@ -18,7 +18,7 @@
         <div class="col-12 col-md-3"><button class="btn btn-primary w-100 h-100" type="submit"><i class="bi bi-search"></i> Search properties</button></div>
       </div>
     </form>
-    <div class="hero-cta">
+    <div class="hero-cta d-none d-sm-flex">
       {% if not current_user.is_authenticated %}
       <a class="btn btn-accent btn-lg" href="{{ url_for('auth.register') }}"><i class="bi bi-person-plus"></i> Create free account</a>
       {% elif current_user.is_seller %}
@@ -31,14 +31,7 @@
   </div>
 </section>
 
-<section class="container py-5">
-  {% if city_counts %}
-  <div class="mb-4"><h2 class="h5 mb-3">Browse by city</h2>
-    <div class="d-flex flex-wrap gap-2">
-      {% for city, n in city_counts %}<a class="city-chip" href="{{ url_for('listings.index', city=city) }}">{{ city }} <span>{{ n }}</span></a>{% endfor %}
-    </div></div>
-  {% endif %}
-
+<section class="container py-4 py-md-5" id="latest">
   <div class="d-flex justify-content-between align-items-center mb-3">
     <h2 class="h5 mb-0">Latest properties</h2>
     <a class="btn btn-soft btn-sm" href="{{ url_for('listings.index') }}">View all {{ total_live }} <i class="bi bi-grid-3x3-gap"></i></a>
@@ -48,6 +41,13 @@
   {% else %}
   <div class="card-lite empty-state"><i class="bi bi-house-add fs-1"></i><p>No live properties yet. Sellers can post the first ad.</p>
     <a class="btn btn-primary" href="{{ url_for('auth.register') }}"><i class="bi bi-megaphone"></i> Become a seller</a></div>
+  {% endif %}
+
+  {% if city_counts %}
+  <div class="mt-4"><h2 class="h5 mb-3">Browse by city</h2>
+    <div class="d-flex flex-wrap gap-2">
+      {% for city, n in city_counts %}<a class="city-chip" href="{{ url_for('listings.index', city=city) }}">{{ city }} <span>{{ n }}</span></a>{% endfor %}
+    </div></div>
   {% endif %}
 </section>
 

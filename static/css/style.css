@@ -193,7 +193,7 @@ a.stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lift); b
 .pagination .page-link { border-radius:10px !important; font-weight:600; }
 .nav-pills .nav-link { color:var(--pine-800); border-radius:10px; font-weight:600; } .nav-pills .nav-link.active { background:var(--pine-700); color:#fff; }
 .nav-tabs .nav-link { color:var(--muted); font-weight:600; } .nav-tabs .nav-link.active { color:var(--pine-800); border-bottom-color:var(--saffron); }
-@media (max-width:575px) { .content { padding:1rem 1rem 2.5rem; } .topbar { padding:.7rem 1rem; } .hero { padding:3rem 0 2.5rem; } }
+@media (max-width:575px) { .content { padding:1rem 1rem 2.5rem; } .topbar { padding:.7rem 1rem; } .hero { padding:1.75rem 0 1.75rem; min-height:0; } .hero h1 { font-size:1.75rem; margin-bottom:1rem; } }
 
 /* ------------------------------------------------------------------ Property ads */
 .thumb { width:72px; height:54px; object-fit:cover; border-radius:10px; background:var(--pine-50); flex-shrink:0; }
@@ -251,3 +251,6 @@ a.stat-card:hover { transform:translateY(-2px); box-shadow:var(--shadow-lift); b
 .example-chip { text-decoration:none; }
 
 @media (prefers-reduced-motion:reduce) { *, *::before, *::after { transition:none !important; animation:none !important; scroll-behavior:auto !important; } .btn:hover, .ad-card:hover, a.stat-card:hover { transform:none !important; } }
+
+/* Browse page: on phones the extra filters fold behind a "Filters" button so the ads come first */
+@media (min-width:992px) { .filters-more, .filters-more > .row { display:contents !important; } }

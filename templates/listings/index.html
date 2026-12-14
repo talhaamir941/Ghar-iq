@@ -8,6 +8,13 @@
   <div class="row g-2">
     <div class="col-md-6 col-lg-4"><label class="form-label small mb-1" for="q">Keyword</label>
       <input class="form-control" id="q" name="q" value="{{ args.get('q', '') }}" placeholder="Title or area, e.g. DHA" maxlength="100"></div>
+    {% set active_filters = ['purpose', 'city', 'property_type', 'min_price', 'max_price', 'bedrooms', 'min_size', 'max_size']|select('in', args)|list|length %}
+    <div class="col-12 d-flex gap-2 d-lg-none">
+      <button class="btn btn-soft flex-grow-1" type="button" data-bs-toggle="collapse" data-bs-target="#moreFilters" aria-expanded="false" aria-controls="moreFilters">
+        <i class="bi bi-sliders"></i> Filters{% if active_filters %} <span class="badge text-bg-primary">{{ active_filters }}</span>{% endif %}</button>
+      <button class="btn btn-primary flex-grow-1" type="submit"><i class="bi bi-search"></i> Search</button>
+    </div>
+    <div class="col-12 collapse filters-more" id="moreFilters"><div class="row g-2">
     <div class="col-6 col-lg-2"><label class="form-label small mb-1" for="purpose">Purpose</label>
       <select class="form-select" id="purpose" name="purpose"><option value="">All</option>
         <option value="sale" {{ 'selected' if args.get('purpose') == 'sale' }}>For sale</option>
@@ -32,7 +39,8 @@
     <div class="col-6 col-lg-2"><label class="form-label small mb-1" for="size_unit">Size unit</label>
       <select class="form-select" id="size_unit" name="size_unit">
         {% for u in units %}<option value="{{ u }}" {{ 'selected' if args.get('size_unit', 'marla') == u }}>{{ u }}</option>{% endfor %}</select></div>
-    <div class="col-12 col-lg-1 d-flex align-items-end"><button class="btn btn-primary w-100" type="submit" title="Search"><i class="bi bi-search"></i></button></div>
+    </div></div>
+    <div class="col-12 col-lg-1 d-none d-lg-flex align-items-end"><button class="btn btn-primary w-100" type="submit" title="Search"><i class="bi bi-search"></i></button></div>
   </div>
 </form>
 
