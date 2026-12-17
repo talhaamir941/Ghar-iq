@@ -41,6 +41,7 @@ class Config:
     AZURE_STORAGE_PUBLIC_URL = os.getenv("AZURE_STORAGE_PUBLIC_URL", "").strip().rstrip("/")   # optional: CDN / custom domain
     # AI price estimator (model file comes from the Home-price-predictor project)
     PRICE_MODEL_PATH = os.getenv("PRICE_MODEL_PATH", os.path.join(BASE_DIR, "ml", "home_price_model.pkl"))
+    LAHORE_MODEL_PATH = os.getenv("LAHORE_MODEL_PATH", os.path.join(BASE_DIR, "ml", "lahore_price_model.pkl"))
     # Bulk import limits
     IMPORT_MAX_FILE_MB = 8
     IMPORT_MAX_ZIP_MB = 35

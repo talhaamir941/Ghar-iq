@@ -23,9 +23,11 @@ def index():
             result = {"price": price, "rent": form.purpose.data == "rent"}
         except predictor.EstimatorUnavailable as exc:
             ready, problem = False, str(exc)
+        except predictor.NotCovered as exc:
+            error = str(exc)
         except Exception:      # a place or type the model has not seen, etc. - never show a stack trace
             from flask import current_app
             current_app.logger.exception("Price estimate failed")
             error = "The model could not price this property. Please check the details and try again."
     return render_template("estimator/index.html", form=form, ready=ready, problem=problem, result=result,
-                           error=error, locations=predictor.known_locations()[:2000]), (400 if form.errors else 200)
+                           error=error, locations=predictor.known_locations()[:5000], cities=predictor.cities()), (400 if form.errors else 200)

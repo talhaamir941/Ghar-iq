@@ -7,3 +7,6 @@ venv/
 .venv/
 static/uploads/
 .DS_Store
+
+# Lahore listings (Kaggle, educational/research licence): cleaned copy is rebuilt by prepare_lahore.py, not shared
+ml/LAHORE_DATASET.csv

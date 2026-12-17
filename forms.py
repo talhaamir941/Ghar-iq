@@ -170,4 +170,4 @@ class EstimatorForm(FlaskForm):
         import predictor
         known = predictor.known_locations()
         if known and field.data.strip() not in set(known):
-            raise ValidationError("Choose a location from the suggestions. The model only knows Islamabad areas and societies.")
+            raise ValidationError("Choose a location from the suggestions. The estimator only knows the Islamabad and Lahore areas in its data.")

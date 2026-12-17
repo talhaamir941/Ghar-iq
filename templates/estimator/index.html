@@ -20,7 +20,11 @@
 </div>
 {% endif %}
 
-<div class="alert alert-info small" style="max-width:760px"><i class="bi bi-info-circle"></i> The model was trained on <strong>Islamabad</strong> listings only (sale prices and monthly rents), so it cannot estimate other cities.</div>
+<div class="alert alert-info small" style="max-width:760px"><i class="bi bi-info-circle"></i>
+  {% if 'Islamabad' in cities %}<div><strong>Islamabad:</strong> houses, flats and portions, for sale or rent.</div>{% endif %}
+  {% if 'Lahore' in cities %}<div><strong>Lahore:</strong> houses for sale only, learned from about 16,000 Zameen.com listings from mid-2025.</div>{% endif %}
+  {% if cities %}<div class="mt-1">Other cities can't be estimated yet.</div>{% endif %}
+</div>
 <div class="card-lite" style="max-width:760px">
   <form method="post" novalidate>
     {{ form.hidden_tag() }}
@@ -30,9 +34,9 @@
     </div>
     <div class="mb-3">
       {{ form.location.label(class_="form-label fw-semibold") }}
-      {{ form.location(class_="form-control" ~ (" is-invalid" if form.location.errors else ""), placeholder="e.g. F-8, Islamabad, Islamabad Capital", list="locationList", autocomplete="off") }}
+      {{ form.location(class_="form-control" ~ (" is-invalid" if form.location.errors else ""), placeholder="e.g. F-8, Islamabad, Islamabad Capital or DHA Phase 6, Lahore, Punjab", list="locationList", autocomplete="off") }}
       {% for e in form.location.errors %}<div class="invalid-feedback">{{ e }}</div>{% endfor %}
-      <div class="form-text">Start typing an Islamabad sector or society (e.g. F-8, G-13, Bani Gala) and pick from the list.</div>
+      <div class="form-text">Start typing a sector or society (e.g. F-8, G-13, DHA Phase 6, Bahria Town, Johar Town) and pick from the list.</div>
       {% if locations %}<datalist id="locationList">{% for l in locations %}<option value="{{ l }}">{% endfor %}</datalist>{% endif %}
     </div>
     <div class="row g-3">

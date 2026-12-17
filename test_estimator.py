@@ -32,11 +32,23 @@ def make_model(path):
     joblib.dump((model, COLS), path)
 
 
+def make_lahore_model(path):
+    cols = ["AREA", "LOCATION", "BUILD IN YEAR", "BEDROOMS", "BATHROOMS"]
+    rows = [[2250, "Johar Town, Lahore, Punjab", 2018, 4, 4], [4500, "DHA Phase 6, Lahore, Punjab", 2022, 6, 6],
+            [1125, "Johar Town, Lahore, Punjab", 2015, 3, 3], [2250, "DHA Phase 6, Lahore, Punjab", 2024, 5, 5]]
+    X = pd.DataFrame(rows, columns=cols)
+    pre = ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), ["LOCATION"])], remainder="passthrough")
+    model = Pipeline([("pre", pre), ("reg", LinearRegression())]).fit(X, [32_000_000, 95_000_000, 15_000_000, 60_000_000])
+    joblib.dump((model, cols), path)
+
+
 class EstimatorTests(BaseTests):
     def setUp(self):
         super().setUp()
         self.model_path = os.path.join(self.uploads, "home_price_model.pkl")
         self.app.config["PRICE_MODEL_PATH"] = self.model_path
+        self.lahore_path = os.path.join(self.uploads, "lahore_price_model.pkl")
+        self.app.config["LAHORE_MODEL_PATH"] = self.lahore_path
         self.make_user()
         self.login()
 
@@ -83,6 +95,34 @@ class EstimatorTests(BaseTests):
         with self.app.app_context():
             self.assertEqual(predictor.known_locations(),
                              ["DHA Phase 5, Lahore, Punjab", "F-8, Islamabad, Islamabad Capital"])
+
+    def test_lahore_uses_its_own_model(self):
+        make_model(self.model_path)
+        make_lahore_model(self.lahore_path)
+        with self.app.app_context():
+            self.assertIn("Johar Town, Lahore, Punjab", predictor.known_locations())
+            self.assertEqual(predictor.city_for("Johar Town, Lahore, Punjab"), "Lahore")
+            self.assertEqual(predictor.city_for("F-8, Islamabad, Islamabad Capital"), "Islamabad")
+            price = predictor.predict_price(property_type="House", size_value=10, size_unit="marla", purpose="sale",
+                                            location="Johar Town, Lahore, Punjab", built_year=2020, bedrooms=4,
+                                            bathrooms=4, parking=0)
+            self.assertGreater(price, 10_000_000)
+        r = self.client.post("/estimator/", data={**FORM, "location": "Johar Town, Lahore, Punjab"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(b"Estimated price", r.data)
+
+    def test_lahore_rent_is_refused_politely(self):
+        make_model(self.model_path)
+        make_lahore_model(self.lahore_path)
+        r = self.client.post("/estimator/", data={**FORM, "location": "Johar Town, Lahore, Punjab", "purpose": "rent"})
+        self.assertEqual(r.status_code, 200)
+        self.assertIn(b"only available for houses for sale", r.data)
+        self.assertNotIn(b"Estimated", r.data)
+
+    def test_lahore_alone_is_enough(self):
+        make_lahore_model(self.lahore_path)
+        r = self.client.get("/estimator/")
+        self.assertNotIn(b"not set up yet", r.data)
 
     def test_area_sent_to_model_is_sq_ft_with_225_per_marla(self):
         with self.app.app_context():
